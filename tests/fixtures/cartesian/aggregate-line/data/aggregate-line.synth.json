@@ -1,0 +1,30 @@
+{
+  "group_field": "dose",
+  "value_field": "response",
+  "rows": [
+    {"dose": 1.0, "response": 0.36},
+    {"dose": 1.0, "response": 0.4},
+    {"dose": 1.0, "response": 0.44},
+    {"dose": 1.0, "response": 0.48},
+    {"dose": 2.0, "response": 0.49},
+    {"dose": 2.0, "response": 0.53},
+    {"dose": 2.0, "response": 0.57},
+    {"dose": 2.0, "response": 0.61},
+    {"dose": 3.0, "response": 0.55},
+    {"dose": 3.0, "response": 0.59},
+    {"dose": 3.0, "response": 0.63},
+    {"dose": 3.0, "response": 0.67},
+    {"dose": 4.0, "response": 0.64},
+    {"dose": 4.0, "response": 0.68},
+    {"dose": 4.0, "response": 0.72},
+    {"dose": 4.0, "response": 0.76},
+    {"dose": 5.0, "response": 0.6},
+    {"dose": 5.0, "response": 0.64},
+    {"dose": 5.0, "response": 0.68},
+    {"dose": 5.0, "response": 0.72},
+    {"dose": 6.0, "response": 0.68},
+    {"dose": 6.0, "response": 0.72},
+    {"dose": 6.0, "response": 0.76},
+    {"dose": 6.0, "response": 0.8}
+  ]
+}

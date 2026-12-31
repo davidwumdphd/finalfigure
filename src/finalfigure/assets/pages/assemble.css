@@ -1,0 +1,65 @@
+html { scroll-padding-top: 4.5rem; }
+.toolbar {
+  position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: .5rem 1rem; margin-top: 1rem; padding: .75rem 0; background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.segments { display: flex; padding: 3px; border-radius: 8px; background: var(--hover); }
+button, select { color: inherit; font: inherit; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+.segments button {
+  padding: .25rem .75rem; border: 0; border-radius: 6px; background: none; color: var(--muted);
+  font-weight: 500; transition: background-color .15s, color .15s;
+}
+.segments button:hover:enabled { color: var(--ink); }
+.segments button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px #0002; }
+
+.pages { display: grid; gap: 0 1rem; justify-content: center; grid-template-columns: 8.5in; overflow-x: auto; padding: 0 4px 1rem; }
+[data-scale="fit"] .pages { grid-template-columns: minmax(0, 8.5in); }
+[data-layout="side"] .pages { grid-template-columns: 8.5in 8.5in; justify-content: safe center; }
+[data-layout="side"][data-scale="fit"] .pages {
+  --page: min(8.5in, (100dvh - 11rem) * 8.5 / 11);
+  grid-template-columns: repeat(2, minmax(0, var(--page)));
+}
+[data-layout="side"] nav { display: none; }
+/* The container that caption and figure sizes are measured against, so they scale with the page. */
+section { container-type: inline-size; min-width: 0; border-top: 0; }
+section[hidden] { display: none; }
+[data-layout="side"] h2 { display: none; }
+.downloads { float: right; }
+.downloads a { margin-left: .5rem; color: var(--accent); }
+.picker { display: inline-flex; gap: .25rem; max-width: calc(100% - 9rem); }
+.picker select, .picker button {
+  min-width: 0; padding: .125rem .5rem; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); transition: background-color .15s;
+}
+.picker select { font-weight: 500; }
+.picker :is(select, button):hover:enabled { background: var(--hover); }
+
+.overflow { margin-top: .5rem; color: var(--flag-on); }
+
+/* Paper is white in either mode, so the colors on it are fixed. */
+.paper {
+  clear: both; aspect-ratio: 8.5 / 11; margin: .5rem 0 0; padding: calc(100% / 8.5);
+  background: #fff; color: #000; box-shadow: 0 0 0 1px #0002, 0 2px 8px #0002;
+}
+.paper + .paper { margin-top: 1rem; }
+.margins { position: relative; height: 100%; }
+.margins::after {
+  content: ""; position: absolute; inset: 0; outline: 1px dashed #94a3b8; pointer-events: none;
+}
+.figure { display: block; cursor: zoom-in; }
+.figure img { display: block; max-width: 100%; height: auto; }
+/* 9 pt type on a page 612 pt wide. */
+.caption { padding-top: calc(100cqw * 6 / 612); font: calc(100cqw * 9 / 612) / 1.15 Arial, Helvetica, sans-serif; }
+
+@page { size: 8.5in 11in; margin: 0; }
+@media print {
+  body, .pages { display: block; padding: 0; }
+  nav, header, .toolbar, h2, .picker, .downloads, .overflow, .error, section:not(.active) { display: none !important; }
+  main, section { margin: 0; padding: 0; border: 0; }
+  section { width: 8.5in; }
+  .paper, .paper + .paper { margin: 0; box-shadow: none; }
+  .paper + .paper { break-before: page; }
+  .margins::after { display: none; }
+}

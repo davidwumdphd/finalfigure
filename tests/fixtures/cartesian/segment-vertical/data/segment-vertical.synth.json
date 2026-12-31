@@ -1,0 +1,14 @@
+{
+  "series": ["Series A", "Series B"],
+  "x_values": [1, 2, 3, 4],
+  "rows": [
+    {"series": "Series A", "x": 1, "mean": 0.45, "ci_lo": 0.38, "ci_hi": 0.54},
+    {"series": "Series A", "x": 2, "mean": 0.55, "ci_lo": 0.46, "ci_hi": 0.62},
+    {"series": "Series A", "x": 3, "mean": 0.62, "ci_lo": 0.54, "ci_hi": 0.71},
+    {"series": "Series A", "x": 4, "mean": 0.68, "ci_lo": 0.60, "ci_hi": 0.78},
+    {"series": "Series B", "x": 1, "mean": 0.30, "ci_lo": 0.23, "ci_hi": 0.36},
+    {"series": "Series B", "x": 2, "mean": 0.40, "ci_lo": 0.32, "ci_hi": 0.49},
+    {"series": "Series B", "x": 3, "mean": 0.48, "ci_lo": 0.40, "ci_hi": 0.57},
+    {"series": "Series B", "x": 4, "mean": 0.53, "ci_lo": 0.44, "ci_hi": 0.61}
+  ]
+}

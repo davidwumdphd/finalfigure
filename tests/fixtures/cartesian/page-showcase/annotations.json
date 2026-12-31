@@ -1,0 +1,63 @@
+{
+ "annotations": {
+  "cell-labels": {
+   "Breast-A": {
+    "position": {
+     "dx_pt": 8.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Breast-B": {
+    "position": {
+     "dx_pt": -37.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Colon-A": {
+    "position": {
+     "dx_pt": -36.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Colon-B": {
+    "position": {
+     "dx_pt": 8.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Lung-A": {
+    "position": {
+     "dx_pt": 8.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Lung-B": {
+    "position": {
+     "dx_pt": 8.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Skin-A": {
+    "position": {
+     "dx_pt": 8.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   },
+   "Skin-B": {
+    "position": {
+     "dx_pt": -30.0,
+     "dy_pt": -4.0,
+     "mode": "pin"
+    }
+   }
+  }
+ },
+ "version": 1
+}

@@ -1,0 +1,13 @@
+model,org,precision,recall,key
+m-alpha-1,Acme Research,0.71,0.62,Acme Research/0.710
+m-alpha-2,Acme Research,0.78,0.69,Acme Research/0.780
+m-beta-1,Beacon Health Systems,0.66,0.74,Beacon Health Systems/0.660
+m-beta-2,Beacon Health Systems,0.73,0.81,Beacon Health Systems/0.730
+m-gamma-1,Cedar Labs,0.84,0.58,Cedar Labs/0.840
+m-gamma-2,Cedar Labs,0.88,0.66,Cedar Labs/0.880
+m-delta-1,Northwind Open Models,0.59,0.83,Northwind Open Models/0.590
+m-delta-2,Northwind Open Models,0.64,0.88,Northwind Open Models/0.640
+m-epsilon-1,Solo,0.81,0.77,Solo/0.810
+m-epsilon-2,Solo,0.86,0.71,Solo/0.860
+m-zeta-1,Acme Research,0.69,0.55,Acme Research/0.690
+m-eta-1,Cedar Labs,0.92,0.61,Cedar Labs/0.920

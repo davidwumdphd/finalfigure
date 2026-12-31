@@ -1,0 +1,12 @@
+{
+  "rows": [
+    {"id": "p0", "dose": 0.0, "response": 1.2},
+    {"id": "p1", "dose": 1.0, "response": 2.4},
+    {"id": "p2", "dose": 2.0, "response": 2.0},
+    {"id": "p3", "dose": 3.0, "response": 3.8},
+    {"id": "p4", "dose": 4.0, "response": 3.5},
+    {"id": "p5", "dose": 5.0, "response": 5.1},
+    {"id": "p6", "dose": 6.0, "response": 5.6},
+    {"id": "p7", "dose": 7.0, "response": 6.8}
+  ]
+}

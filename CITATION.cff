@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use finalfigure in published work, please cite it."
+title: finalfigure
+type: software
+authors:
+  - family-names: Wu
+    given-names: David
+license: MIT
+version: 0.1.0
+repository-code: "https://github.com/davidwumdphd/finalfigure"

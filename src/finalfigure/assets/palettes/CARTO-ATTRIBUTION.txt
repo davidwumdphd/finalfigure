@@ -1,0 +1,14 @@
+CARTOColors attribution
+
+The carto_prism, carto_bold, and carto_safe palettes are from CARTOColors by CARTO.
+Source: https://github.com/CartoDB/CartoColor
+Color definitions: https://github.com/CartoDB/CartoColor/blob/master/src/carto.ts
+
+CARTOColors is licensed under Creative Commons Attribution 4.0 International
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+The native 12-color arrays are preserved, with hex letters capitalized. Selecting
+fewer colors returns the prefix of each array; reversing changes only its order.
+The default house theme is adapted from the Bold palette: seven of its colors in another order.
+The Safe palette incorporates the research and recommendations of Paul Tol,
+as credited by CARTO: https://personal.sron.nl/~pault/

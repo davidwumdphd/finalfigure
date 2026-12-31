@@ -1,0 +1,43 @@
+{
+  "series": [
+    "Alpha",
+    "Beta",
+    "Gamma"
+  ],
+  "dates": [
+    "2024-01-01",
+    "2024-02-01",
+    "2024-03-01",
+    "2024-04-01",
+    "2024-05-01",
+    "2024-06-01",
+    "2024-07-01",
+    "2024-08-01"
+  ],
+  "rows": [
+    {"date": "2024-01-01", "series": "Alpha", "value": 0.42},
+    {"date": "2024-02-01", "series": "Alpha", "value": 0.48},
+    {"date": "2024-03-01", "series": "Alpha", "value": 0.53},
+    {"date": "2024-04-01", "series": "Alpha", "value": 0.57},
+    {"date": "2024-05-01", "series": "Alpha", "value": 0.62},
+    {"date": "2024-06-01", "series": "Alpha", "value": 0.66},
+    {"date": "2024-07-01", "series": "Alpha", "value": 0.71},
+    {"date": "2024-08-01", "series": "Alpha", "value": 0.74},
+    {"date": "2024-01-01", "series": "Beta", "value": 0.31},
+    {"date": "2024-02-01", "series": "Beta", "value": 0.36},
+    {"date": "2024-03-01", "series": "Beta", "value": 0.39},
+    {"date": "2024-04-01", "series": "Beta", "value": 0.47},
+    {"date": "2024-05-01", "series": "Beta", "value": 0.5},
+    {"date": "2024-06-01", "series": "Beta", "value": 0.56},
+    {"date": "2024-07-01", "series": "Beta", "value": 0.59},
+    {"date": "2024-08-01", "series": "Beta", "value": 0.64},
+    {"date": "2024-01-01", "series": "Gamma", "value": 0.55},
+    {"date": "2024-02-01", "series": "Gamma", "value": 0.58},
+    {"date": "2024-03-01", "series": "Gamma", "value": 0.64},
+    {"date": "2024-04-01", "series": "Gamma", "value": 0.68},
+    {"date": "2024-05-01", "series": "Gamma", "value": 0.73},
+    {"date": "2024-06-01", "series": "Gamma", "value": 0.79},
+    {"date": "2024-07-01", "series": "Gamma", "value": 0.84},
+    {"date": "2024-08-01", "series": "Gamma", "value": 0.88}
+  ]
+}

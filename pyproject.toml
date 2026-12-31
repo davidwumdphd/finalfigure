@@ -1,0 +1,75 @@
+[project]
+name = "finalfigure"
+dynamic = ["version"]
+description = "Publication figures from data to finished page, at exact printed size"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "src/finalfigure/assets/fonts/OFL.txt", "src/finalfigure/assets/palettes/CARTO-ATTRIBUTION.txt", "src/finalfigure/assets/palettes/COLORBREWER-LICENSE.txt", "src/finalfigure/assets/THIRD-PARTY.txt"]
+authors = [{ name = "David Wu" }]
+requires-python = ">=3.12"
+keywords = [
+    "data-visualization",
+    "pdf",
+    "plotting",
+    "publication",
+    "scientific-visualization",
+    "svg",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "uharfbuzz>=0.50",
+    "fonttools[woff]>=4.55",
+    "brotli>=1.1",
+    "pydyf>=0.11",
+]
+
+[project.optional-dependencies]
+png = ["resvg-py>=0.3.3,<0.4"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "numpy>=2",
+    "pillow>=12",
+    "pypdf>=5",
+    "ruff>=0.8",
+    "pandas>=3.0.3",
+    "resvg-py>=0.3.3,<0.4",
+]
+
+[project.urls]
+Homepage = "https://davidwumdphd.github.io/finalfigure/"
+Documentation = "https://davidwumdphd.github.io/finalfigure/docs.html"
+Source = "https://github.com/davidwumdphd/finalfigure"
+Issues = "https://github.com/davidwumdphd/finalfigure/issues"
+
+[project.scripts]
+finalfigure = "finalfigure.cli:main"
+ff = "finalfigure.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/finalfigure/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/finalfigure"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/LICENSE",
+    "/README.md",
+    "/pyproject.toml",
+    "/src/finalfigure",
+]

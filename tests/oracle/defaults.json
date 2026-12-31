@@ -1,0 +1,269 @@
+{
+ "Annotation": {
+  "id": "None"
+ },
+ "Arc": {
+  "fill_opacity": "None",
+  "stroke_color": "''",
+  "stroke_width": "0.0"
+ },
+ "Area": {
+  "baseline": "0.0",
+  "fill": "''",
+  "fill_opacity": "None",
+  "step": "False"
+ },
+ "Bar": {
+  "baseline": "0.0",
+  "corner_radius": "2.0",
+  "fill": "''",
+  "fill_opacity": "None",
+  "size": "0.0",
+  "stack": "''",
+  "stroke_opacity": "None"
+ },
+ "Bin": {
+  "count": "0",
+  "start": "None",
+  "width": "0.0"
+ },
+ "BoxStats": {
+  "box_halfwidth": "0.3",
+  "key": "None",
+  "output": "'stats'",
+  "whisker": "1.5"
+ },
+ "CategoricalScale": {
+  "blank": "None",
+  "field": "None",
+  "levels": "None",
+  "range_": "None"
+ },
+ "Compose": {
+  "gutter_pt": "None",
+  "id": "'composite'",
+  "label_size_pt": "None",
+  "label_weight": "700",
+  "labels": "None",
+  "theme_ref": "'house'",
+  "version": "2"
+ },
+ "Density": {
+  "bandwidth": "0.0",
+  "by": "None",
+  "center": "0.0",
+  "grid": "None",
+  "halfwidth": "0.4",
+  "level": "None",
+  "output": "'density'"
+ },
+ "DirectLabel": {
+  "from_layer": "0.0",
+  "id": "None",
+  "overrides": "None"
+ },
+ "DoseResponse": {
+  "bottom": "None",
+  "by": "None",
+  "ci": "0.95",
+  "grid_count": "100",
+  "output": "'curve'",
+  "top": "None"
+ },
+ "FacetGrid": {
+  "cols": "2",
+  "facet_order": "[]",
+  "frame": "None",
+  "panel_fill": "''",
+  "strip_fill": "''"
+ },
+ "Figure": {
+  "annotation_overrides": "None",
+  "annotations": "[]",
+  "checks": "{}",
+  "data": "None",
+  "fonts": "[]",
+  "guides": "[]",
+  "id": "'figure'",
+  "layers": "[]",
+  "layout": "None",
+  "page_overflow": "'error'",
+  "scales": "{}",
+  "size": "PhysicalSize(w=6.5, h=4.5, unit='in')",
+  "style": "{}",
+  "theme_ref": "'house'",
+  "version": "2"
+ },
+ "Guide": {
+  "grid_dash": "[]",
+  "label_angle": "0.0",
+  "label_flush": "None",
+  "label_gap": "None",
+  "label_size": "None",
+  "multiline_align": "None",
+  "orient": "''",
+  "tick_length": "None",
+  "tick_width": "None",
+  "ticks": "None",
+  "title": "None",
+  "title_gap": "None",
+  "title_size": "None",
+  "values": "None"
+ },
+ "ImagePanel": {
+  "ink": "'#ffffff'",
+  "label": "''",
+  "margins_pt": "[0.0, 0.0, 0.0, 0.0]",
+  "pixel_size": "None",
+  "scale_bar": "None",
+  "unit": "'\u00b5m'"
+ },
+ "Layer": {
+  "key": "None",
+  "path_id": "None",
+  "transforms": "[]"
+ },
+ "Line": {
+  "dash": "[]",
+  "ink": "''",
+  "opacity": "None",
+  "series_width": "{}",
+  "step": "False",
+  "width": "1.5"
+ },
+ "LinearScale": {
+  "domain": "None",
+  "named": "False",
+  "nice_count": "None",
+  "tick_labels": "None",
+  "ticks": "None"
+ },
+ "LogScale": {
+  "domain": "None",
+  "minor_ticks": "None",
+  "tick_labels": "None",
+  "ticks": "None"
+ },
+ "Page": {
+  "checks": "{}",
+  "fonts": "[]",
+  "id": "'page'",
+  "margins_pt": "[0.0, 0.0, 0.0, 0.0]",
+  "panel_letters": "None",
+  "row_gap_pt": "0.0",
+  "rows": "[]",
+  "size": "PhysicalSize(w=8.5, h=11.0, unit='in')",
+  "style": "{}",
+  "theme_ref": "'house'",
+  "version": "2"
+ },
+ "PageCell": {
+  "title": "''"
+ },
+ "PageRow": {
+  "gap_pt": "0.0"
+ },
+ "PanelLetters": {
+  "color": "'#000000'",
+  "gap_pt": "6.0",
+  "placement": "'outside-top-left'",
+  "prefix": "''",
+  "sequence": "'upper'",
+  "size_pt": "10.0",
+  "suffix": "''",
+  "weight": "700"
+ },
+ "PhysicalSize": {
+  "unit": "'in'"
+ },
+ "Point": {
+  "fill": "''",
+  "hollow": "False",
+  "opacity": "None",
+  "r": "3.5",
+  "series_r": "{}",
+  "shape": "''",
+  "spread": "False",
+  "stroke_color": "''",
+  "stroke_width": "None"
+ },
+ "RectXY": {
+  "corner_radius": "0.0",
+  "fill": "''",
+  "fill_opacity": "None",
+  "round_end": "''",
+  "stroke_opacity": "None",
+  "stroke_width": "0.0"
+ },
+ "Regress": {
+  "ci": "0.95",
+  "grid_count": "100",
+  "output": "'line'"
+ },
+ "RiskTable": {
+  "by": "None",
+  "id": "None",
+  "title": "'No. at risk'"
+ },
+ "Rule": {
+  "color": "''",
+  "dash": "[]",
+  "opacity": "None",
+  "width": "1.0"
+ },
+ "Segment": {
+  "cap": "0.0",
+  "dash": "[]",
+  "ink": "''",
+  "opacity": "None",
+  "width": "1.25"
+ },
+ "SigBracket": {
+  "ink": "''",
+  "text": "''",
+  "text_dx": "0.0",
+  "text_dy": "0.0",
+  "text_fill": "''",
+  "text_size": "0.0",
+  "text_weight": "400",
+  "width": "1.0"
+ },
+ "Sina": {
+  "bandwidth": "0.0",
+  "halfwidth": "0.38",
+  "key": "None"
+ },
+ "Smooth": {
+  "key": "None",
+  "span": "0.75",
+  "window": "5"
+ },
+ "Summary": {
+  "center": "'mean'",
+  "ci": "0.95",
+  "error": "'sem'"
+ },
+ "Survival": {
+  "by": "None",
+  "ci": "0.95",
+  "output": "'curve'"
+ },
+ "TemporalScale": {
+  "domain": "None",
+  "tick_labels": "None",
+  "ticks": "None"
+ },
+ "Text": {
+  "align": "'center'",
+  "angle": "0.0",
+  "baseline": "'middle'",
+  "content": "''",
+  "dx": "0.0",
+  "dy": "0.0",
+  "fill": "''",
+  "format": "''",
+  "id": "None",
+  "size": "0.0",
+  "weight": "400"
+ }
+}

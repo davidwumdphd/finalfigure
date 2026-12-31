@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.coverage
+/spike/
+/output/
+/tmp/
+
+# Lock files written next to saved adjustments (src/finalfigure/_atomic.py). They must
+# persist to coordinate the next writer, so they are ignored rather than removed.
+*.json.lock
+
+# Example figures: only the PNGs shown in the README are kept.
+/examples/gallery/figures/*.svg
+/examples/gallery/figures/*.pdf
+

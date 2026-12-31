@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>finalfigure: from raw data to publication-grade figures</title>
+  <meta name="description" content="A Python package for making publication figures from data to finished page. Plot, adjust labels by hand, assemble panels, apply journal styles and export PDF, SVG, PNG or HTML.">
+  <meta property="og:title" content="finalfigure">
+  <meta property="og:description" content="From raw data to publication-grade figures">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://davidwumdphd.github.io/finalfigure/">
+  <meta property="og:image" content="https://davidwumdphd.github.io/finalfigure/media/film.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#070b16">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Cg fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M10 52C17 55 20 47 22 32S27 9 34 12M30 52C37 55 40 47 42 32S47 9 54 12' stroke='%23fff'/%3E%3Cpath d='M10 32H54' stroke='%23ff9d3d' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="common.js" defer></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="opening">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="index.html" aria-label="finalfigure home"><strong><svg viewBox="8 11 48 42" width="32" height="28" fill="none" stroke-width="5.8" stroke-linecap="round" aria-hidden="true"><path d="M12.1 48.5C19.1 51.7 21 44.5 23.6 32S28.1 12.3 35.1 15.5M28.9 48.5C35.9 51.7 37.8 44.5 40.4 32S44.9 12.3 51.9 15.5" stroke="#fff"/><path d="M13 32H51" stroke="#ff9d3d" stroke-width="5.4"/></svg>finalfigure</strong></a>
+      <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+      <div id="navigation">
+        <a href="index.html#gallery">Gallery</a>
+        <a href="index.html#about">About</a>
+        <a href="docs.html">Docs</a>
+        <a href="api.html">API Reference</a>
+        <a href="help.html">Help</a>
+      </div>
+      <a href="index.html#start">Start</a>
+      <a class="github" href="https://github.com/davidwumdphd/finalfigure" aria-label="GitHub"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg></a>
+    </nav>
+    <video class="film" id="film" src="media/film.mp4" poster="media/film.jpg" controls muted loop playsinline preload="none" aria-label="Trailer without sound: one plot goes from a data table to a finished figure"></video>
+  </header>
+
+  <main class="wrap">
+    <section class="try">
+      <h1>From raw data to publication-grade figures</h1>
+      <div class="bench">
+        <div class="code">
+          <p class="name">figure.py</p>
+          <span class="line">cells = (</span>
+          <button type="button" class="line" data-part="dots" aria-pressed="false">    ff.Figure(table, id=<b>"cells"</b>)
+    .add(ff.point(r=<i>1.9</i>, opacity=<i>0.6</i>),
+         key=<b>"cell"</b>, x=<b>"umap1"</b>, y=<b>"umap2"</b>,
+         color=<b>"type"</b>)</button>
+          <button type="button" class="line" data-part="axes" aria-pressed="false">    .scale(x=UMAP, y=UMAP, color=TYPES)</button>
+          <button type="button" class="line" data-part="x" aria-pressed="false">    .guide(axis=<b>"x"</b>, title=<b>"UMAP 1"</b>)</button>
+          <button type="button" class="line" data-part="y" aria-pressed="false">    .guide(axis=<b>"y"</b>, title=<b>"UMAP 2"</b>)</button>
+          <span class="line">    .guide(legend=<b>"none"</b>)</span>
+          <button type="button" class="line" data-part="labels" aria-pressed="false">    .annotate(ff.direct_labels(
+        text=<b>"label"</b>, id=<b>"cells"</b>))
+    .annotation_overrides(<b>"labels.json"</b>)</button>
+          <span class="line">    .style(leader_width_pt=<i>0</i>)
+    .frame(left=<i>40</i>, right=<i>8</i>, top=<i>8</i>, bottom=<i>32</i>)
+)</span>
+          <div class="saved" aria-live="polite">labels.json<b id="saved" data-start="Drag a label to see what is saved">Drag a label to see what is saved</b><button type="button" id="reset" disabled>Reset</button></div>
+        </div>
+        <div class="stage"><div id="cells"></div><p>Drag a label, or choose a line of code to see what it draws.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Effortlessly assemble your&nbsp;panels</h2>
+      <p>Resize and rearrange them. The plots stay lined up, and text size remains consistent.</p>
+      <div class="two">
+        <div>
+        <div class="choices" data-for="page">
+          <button type="button" data-drawing="page-a" aria-pressed="true">Two by two<template>page = (
+  ff.page(size=(468, 446), unit="pt",
+          row_gap=8, labels="a")
+  .row([<b>cells</b>, <b>doses</b>], widths=[<i>208</i>, <i>252</i>],
+       height=<i>200</i>, gap=8, unit="pt")
+  .row([<b>genes</b>, <b>tumors</b>], widths=[<i>208</i>, <i>252</i>],
+       height=<i>200</i>, gap=8, unit="pt")
+)</template></button>
+          <button type="button" data-drawing="page-b" aria-pressed="false">Columns swapped<template>page = (
+  ff.page(size=(468, 446), unit="pt",
+          row_gap=8, labels="a")
+  .row([<b>doses</b>, <b>cells</b>], widths=[<i>252</i>, <i>208</i>],
+       height=<i>200</i>, gap=8, unit="pt")
+  .row([<b>tumors</b>, <b>genes</b>], widths=[<i>252</i>, <i>208</i>],
+       height=<i>200</i>, gap=8, unit="pt")
+)</template></button>
+          <button type="button" data-drawing="page-c" aria-pressed="false">Rows swapped, new heights<template>page = (
+  ff.page(size=(468, 446), unit="pt",
+          row_gap=8, labels="a")
+  .row([<b>genes</b>, <b>tumors</b>], widths=[<i>158</i>, <i>302</i>],
+       height=<i>150</i>, gap=8, unit="pt")
+  .row([<b>cells</b>, <b>doses</b>], widths=[<i>258</i>, <i>202</i>],
+       height=<i>250</i>, gap=8, unit="pt")
+)</template></button>
+        </div>
+        <pre class="code" id="rows" tabindex="0" aria-label="Code for this layout"></pre>
+        </div>
+        <div class="sheet"><div class="drawing" id="page" role="img" aria-label="A page of four panels: a map of cells, dose responses, gene activity and tumor change"></div></div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2>Compare versions and spot the changes</h2>
+      <p>The viewer highlights regions where the rendered figures differ. Dashed boxes indicate small shifts or faint color changes.</p>
+      <button type="button" id="highlight" aria-controls="versions">
+        <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 7V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v3M2 15v3a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-3"/>
+          <rect x="6" y="7.5" width="10" height="7" rx="1.5"/>
+        </svg>
+        <span class="action">Hide Changes</span>
+        <span class="status" aria-hidden="true">On</span>
+      </button>
+      <div class="versions" id="versions">
+        <div><h3>Old</h3><div class="sheet"><div class="drawing" data-drawing="old" role="img" aria-label="The older figure">
+          <span style="left:77.16%;top:55.55%;width:9.26%;height:2.88%"></span>
+          <span style="left:81.91%;top:68.76%;width:6.72%;height:2.93%"></span>
+          <span style="left:58.87%;top:75.80%;width:2.01%;height:3.44%"></span>
+          <span style="left:72.11%;top:78.21%;width:25.88%;height:14.13%"></span>
+          <span style="left:7.94%;top:88.75%;width:24.26%;height:1.44%"></span>
+        </div></div></div>
+        <div><h3>New</h3><div class="sheet"><div class="drawing" data-drawing="new" role="img" aria-label="The newer figure, with five differences">
+          <span style="left:77.16%;top:55.55%;width:9.26%;height:2.88%"></span>
+          <span style="left:81.91%;top:68.76%;width:6.72%;height:2.93%"></span>
+          <span style="left:58.87%;top:75.80%;width:2.01%;height:3.44%"></span>
+          <span style="left:72.11%;top:78.21%;width:25.88%;height:14.13%"></span>
+          <span style="left:7.94%;top:88.75%;width:24.26%;height:1.44%"></span>
+        </div></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Instantly apply journal styles</h2>
+      <p>One line of code changes the whole page. The Science sizes are those of Science Advances. finalfigure is not connected with these journals.</p>
+      <div class="two flip">
+        <div class="sheet"><div class="drawing" id="trial" role="img" aria-label="A trial figure with survival, symptom score and tumor response"></div></div>
+        <div class="choices" data-for="trial">
+          <button type="button" data-drawing="trial-nature" aria-pressed="true">Nature<span> style</span><code>page = page.theme("nature")</code></button>
+          <button type="button" data-drawing="trial-nejm" aria-pressed="false">NEJM<span> style</span><code>page = page.theme("nejm")</code></button>
+          <button type="button" data-drawing="trial-science" aria-pressed="false">Science<span> style</span><code>page = page.theme("science")</code></button>
+          <code id="trial-code"></code>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <h2>All plots made with finalfigure</h2>
+      <p>Choose one to see its code, or <a href="https://github.com/davidwumdphd/finalfigure/tree/main/examples/gallery#readme">draw them yourself</a>. The data are simulated or computed.</p>
+      <div class="gallery">
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/atlas.py"><img src="img/figure-3.webp" width="840" height="481" alt="" loading="lazy">Cell atlas</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/sunburst.py"><img src="img/sunburst.webp" width="833" height="833" alt="" loading="lazy">Gut bacteria</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/trial.py"><img src="img/figure-2.webp" width="744" height="840" alt="" loading="lazy">Clinical trial</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/attractor.py"><img src="img/attractor.webp" width="840" height="630" alt="" loading="lazy">Clifford attractor</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/phylogeny.py"><img src="img/phylogeny.webp" width="833" height="833" alt="" loading="lazy">Family tree</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/expression.py"><img src="img/figure-4.webp" width="840" height="449" alt="" loading="lazy">Gene expression</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/hexbin.py"><img src="img/hexbin.webp" width="833" height="833" alt="" loading="lazy">Cell counts</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/flow.py"><img src="img/figure-6.webp" width="840" height="481" alt="" loading="lazy">Patient flow</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/field.py"><img src="img/field.webp" width="840" height="630" alt="" loading="lazy">Electric field</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/rhythms.py"><img src="img/figure-1.webp" width="840" height="470" alt="" loading="lazy">Daily rhythms</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/windrose.py"><img src="img/windrose.webp" width="833" height="833" alt="" loading="lazy">Wind rose</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/manhattan.py"><img src="img/manhattan.webp" width="840" height="420" alt="" loading="lazy">Genome scan</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/connectome.py"><img src="img/connectome.webp" width="833" height="833" alt="" loading="lazy">Brain network</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/distributions.py"><img src="img/figure-8.webp" width="840" height="424" alt="" loading="lazy">Distributions</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/spiral.py"><img src="img/spiral.webp" width="833" height="833" alt="" loading="lazy">Warming spiral</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/combinations.py"><img src="img/figure-7.webp" width="840" height="442" alt="" loading="lazy">Drug combinations</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/sleep.py"><img src="img/sleep.webp" width="840" height="630" alt="" loading="lazy">A night of sleep</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/sunflower.py"><img src="img/sunflower.webp" width="833" height="833" alt="" loading="lazy">Sunflower</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/waves.py"><img src="img/figure-9.webp" width="840" height="499" alt="" loading="lazy">Variants</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/ranks.py"><img src="img/ranks.webp" width="840" height="630" alt="" loading="lazy">Changing ranks</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/spikes.py"><img src="img/spikes.webp" width="840" height="630" alt="" loading="lazy">Firing neurons</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/landscape.py"><img src="img/figure-5.webp" width="840" height="452" alt="" loading="lazy">Optimizers</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/pulsar.py"><img src="img/pulsar.webp" width="833" height="833" alt="" loading="lazy">Pulsar</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/chaos.py"><img src="img/figure-10.webp" width="840" height="417" alt="" loading="lazy">Chaos</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/calendar.py"><img src="img/calendar.webp" width="840" height="365" alt="" loading="lazy">Training calendar</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/single/lissajous.py"><img src="img/lissajous.webp" width="833" height="833" alt="" loading="lazy">Lissajous curves</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/forest.py"><img src="img/forest.webp" width="840" height="650" alt="" loading="lazy">Forest plot</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/sina.py"><img src="img/sina.webp" width="840" height="650" alt="" loading="lazy">Sina plot</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/regression.py"><img src="img/regression.webp" width="840" height="650" alt="" loading="lazy">Regression</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/boxplot.py"><img src="img/boxplot.webp" width="840" height="650" alt="" loading="lazy">Box plot</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/violins.py"><img src="img/violins.webp" width="840" height="650" alt="" loading="lazy">Violins</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/facets.py"><img src="img/facets.webp" width="840" height="650" alt="" loading="lazy">Small panels</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/scatter.py"><img src="img/scatter.webp" width="840" height="650" alt="" loading="lazy">Scatter</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/error_bars.py"><img src="img/error_bars.webp" width="840" height="650" alt="" loading="lazy">Error bars</a>
+      <a href="https://github.com/davidwumdphd/finalfigure/blob/main/examples/gallery/everyday/histogram.py"><img src="img/histogram.webp" width="840" height="650" alt="" loading="lazy">Histogram</a>
+      </div>
+    </section>
+
+    <section id="about" class="about">
+      <h2>About</h2>
+      <p>finalfigure works out the final place of every letter, line and dot, then writes the PDF, SVG, PNG and HTML from that one drawing. Many of its ideas come from other packages.</p>
+      <h3>What we learned from other packages</h3>
+      <dl class="influences">
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><g transform="matrix(1 -.16 .42 .4 18 122)"><rect width="158" height="90" rx="3" fill="#fff" fill-opacity=".55" stroke="#cbd5e1" stroke-width="1.5"/><line x1="0" y1="22" x2="158" y2="22" stroke="#cbd5e1" stroke-width="1.5"/><line x1="0" y1="45" x2="158" y2="45" stroke="#cbd5e1" stroke-width="1.5"/><line x1="0" y1="68" x2="158" y2="68" stroke="#cbd5e1" stroke-width="1.5"/><line x1="40" y1="0" x2="40" y2="90" stroke="#cbd5e1" stroke-width="1.5"/><line x1="79" y1="0" x2="79" y2="90" stroke="#cbd5e1" stroke-width="1.5"/><line x1="118" y1="0" x2="118" y2="90" stroke="#cbd5e1" stroke-width="1.5"/></g><g transform="matrix(1 -.16 .42 .4 18 76)"><rect width="158" height="90" rx="3" fill="#fff" fill-opacity=".55" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="18" cy="72" r="7" fill="#2f5fe0"/><circle cx="48" cy="50" r="7" fill="#2f5fe0"/><circle cx="80" cy="56" r="7" fill="#2f5fe0"/><circle cx="112" cy="26" r="7" fill="#2f5fe0"/><circle cx="140" cy="16" r="7" fill="#2f5fe0"/></g><g transform="matrix(1 -.16 .42 .4 18 30)"><rect width="158" height="90" rx="3" fill="#fff" fill-opacity=".55" stroke="#cbd5e1" stroke-width="1.5"/><path d="M18 72 L48 50 L80 56 L112 26 L140 16" fill="none" stroke="#f08c1f" stroke-width="4"/></g><text x="224" y="26" font-size="12" fill="#526077">line</text><text x="224" y="72" font-size="12" fill="#526077">points</text><text x="224" y="118" font-size="12" fill="#526077">scales</text></svg>
+          <dt><img src="img/logos/ggplot2.svg" alt="" loading="lazy"><a href="https://ggplot2.tidyverse.org">ggplot2</a></dt>
+          <dd>The grammar of graphics. A plot is data, marks and scales, stacked in layers, not a pick from a list of chart types.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><path d="M28 16 V144 H272" fill="none" stroke="#0f172a" stroke-width="1.5"/><circle cx="80" cy="112" r="6" fill="#c3d0ee"/><text x="97" y="99" font-size="14" fill="#a9b5c9" font-weight="600">Drug A</text><line x1="83" y1="108" x2="94" y2="98" stroke="#c3d0ee" stroke-width="1.5"/><path d="M92 118 C130 128 158 108 174 84" fill="none" stroke="#526077" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="182" cy="70" r="6" fill="#2f5fe0"/><text x="199" y="57" font-size="14" fill="#0f172a" font-weight="600">Drug A</text><line x1="185" y1="66" x2="196" y2="56" stroke="#2f5fe0" stroke-width="1.5"/></svg>
+          <dt><img src="img/logos/matplotlib.webp" alt="" loading="lazy"><a href="https://matplotlib.org">Matplotlib</a></dt>
+          <dd>An annotation can follow a data point while keeping a fixed offset from it.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><text x="24" y="64" font-size="14" fill="#0f172a" class="mono">mark: line</text><text x="24" y="90" font-size="14" fill="#0f172a" class="mono">x: dose</text><text x="24" y="116" font-size="14" fill="#0f172a" class="mono">y: response</text><path d="M160 84 h16 m-6 -6 l6 6 l-6 6" fill="none" stroke="#526077" stroke-width="1.5"/><path d="M196 34 V130 H282" fill="none" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(196 48) scale(.56 .82)"><path d="M18 72 L48 50 L80 56 L112 26 L140 16" fill="none" stroke="#2f5fe0" stroke-width="4"/></g></svg>
+          <dt><img src="img/logos/vegalite.svg" alt="" loading="lazy"><img src="img/logos/altair.svg" alt="" loading="lazy"><a href="https://altair-viz.github.io">Vega-Lite and Altair</a></dt>
+          <dd>A chart can be saved as a specification and drawn again with its data, without rerunning the original script.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><path d="M112 84 C150 84 140 43 180 43 M112 84 C150 84 140 125 180 125" fill="none" stroke="#526077" stroke-width="1.5"/><rect x="20" y="53" width="92" height="62" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><path d="M32 63 V105 H100" fill="none" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(32 61) scale(.46)"><circle cx="18" cy="72" r="7" fill="#2f5fe0"/><circle cx="48" cy="50" r="7" fill="#2f5fe0"/><circle cx="80" cy="56" r="7" fill="#2f5fe0"/><circle cx="112" cy="26" r="7" fill="#2f5fe0"/><circle cx="140" cy="16" r="7" fill="#2f5fe0"/></g><rect x="182" y="12" width="92" height="62" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><path d="M194 22 V64 H262" fill="none" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(194 20) scale(.46)"><path d="M18 72 L48 50 L80 56 L112 26 L140 16" fill="none" stroke="#f08c1f" stroke-width="5"/><circle cx="18" cy="72" r="7" fill="#2f5fe0"/><circle cx="48" cy="50" r="7" fill="#2f5fe0"/><circle cx="80" cy="56" r="7" fill="#2f5fe0"/><circle cx="112" cy="26" r="7" fill="#2f5fe0"/><circle cx="140" cy="16" r="7" fill="#2f5fe0"/></g><rect x="182" y="94" width="92" height="62" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><path d="M194 104 V146 H262" fill="none" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(194 102) scale(.46)"><rect x="9" y="72" width="18" height="16" fill="#1f9d6b"/><rect x="39" y="50" width="18" height="38" fill="#1f9d6b"/><rect x="71" y="56" width="18" height="32" fill="#1f9d6b"/><rect x="103" y="26" width="18" height="62" fill="#1f9d6b"/><rect x="131" y="16" width="18" height="72" fill="#1f9d6b"/></g></svg>
+          <dt><img src="img/logos/seaborn.webp" alt="" loading="lazy"><a href="https://seaborn.pydata.org/tutorial/objects_interface.html">seaborn</a></dt>
+          <dd>With <code>seaborn.objects</code>, each plotting step returns a new plot, so you can build several versions from one starting point.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><rect x="18" y="30" width="128" height="108" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><path d="M38 44 V120 H130" fill="none" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(38 56) scale(.62)"><path d="M18 72 L48 50 L80 56 L112 26 L140 16" fill="none" stroke="#2f5fe0" stroke-width="3.6"/><circle cx="18" cy="72" r="7" fill="#2f5fe0"/><circle cx="48" cy="50" r="7" fill="#2f5fe0"/><circle cx="80" cy="56" r="7" fill="#2f5fe0"/><circle cx="112" cy="26" r="7" fill="#2f5fe0"/><circle cx="140" cy="16" r="7" fill="#2f5fe0"/></g><path d="M146 84 C180 84 176 29 206 29" fill="none" stroke="#526077" stroke-width="1.5"/><rect x="206" y="16" width="66" height="27" rx="6" fill="#eaf0ff" stroke="#eaf0ff" stroke-width="1.5"/><text x="239" y="34" font-size="13" fill="#2f5fe0" font-weight="600" text-anchor="middle">PDF</text><path d="M146 84 C180 84 176 65 206 65" fill="none" stroke="#526077" stroke-width="1.5"/><rect x="206" y="52" width="66" height="27" rx="6" fill="#eaf0ff" stroke="#eaf0ff" stroke-width="1.5"/><text x="239" y="70" font-size="13" fill="#2f5fe0" font-weight="600" text-anchor="middle">SVG</text><path d="M146 84 C180 84 176 101 206 101" fill="none" stroke="#526077" stroke-width="1.5"/><rect x="206" y="88" width="66" height="27" rx="6" fill="#eaf0ff" stroke="#eaf0ff" stroke-width="1.5"/><text x="239" y="106" font-size="13" fill="#2f5fe0" font-weight="600" text-anchor="middle">PNG</text><path d="M146 84 C180 84 176 137 206 137" fill="none" stroke="#526077" stroke-width="1.5"/><rect x="206" y="124" width="66" height="27" rx="6" fill="#eaf0ff" stroke="#eaf0ff" stroke-width="1.5"/><text x="239" y="142" font-size="13" fill="#2f5fe0" font-weight="600" text-anchor="middle">HTML</text></svg>
+          <dt><img src="img/logos/vega.svg" alt="" loading="lazy"><a href="https://vega.github.io/vega/">Vega</a></dt>
+          <dd>Vega keeps a description of the marks in a view and uses it to render the chart on screen or export an image.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><line x1="24" y1="112" x2="276" y2="112" stroke="#cbd5e1" stroke-width="1.5"/><rect x="40.82" y="38" width="57.41" height="76" fill="#eaf0ff" stroke="#2f5fe0" stroke-opacity=".35"/><text x="40.82" y="112" font-size="92" fill="#0f172a" font-weight="600">d</text><circle cx="40.82" cy="112" r="4" fill="#f08c1f"/><rect x="98.23" y="38" width="56.02" height="76" fill="#eaf0ff" stroke="#2f5fe0" stroke-opacity=".35"/><text x="98.23" y="112" font-size="92" fill="#0f172a" font-weight="600">o</text><circle cx="98.23" cy="112" r="4" fill="#f08c1f"/><rect x="154.25" y="38" width="50.54" height="76" fill="#eaf0ff" stroke="#2f5fe0" stroke-opacity=".35"/><text x="154.25" y="112" font-size="92" fill="#0f172a" font-weight="600">s</text><circle cx="154.25" cy="112" r="4" fill="#f08c1f"/><rect x="204.78" y="38" width="54.40" height="76" fill="#eaf0ff" stroke="#2f5fe0" stroke-opacity=".35"/><text x="204.78" y="112" font-size="92" fill="#0f172a" font-weight="600">e</text><circle cx="204.78" cy="112" r="4" fill="#f08c1f"/></svg>
+          <dt><img src="img/logos/typst.webp" alt="" loading="lazy"><a href="https://typst.app">Typst</a></dt>
+          <dd>Typst works out glyph spacing and placement as it lays out a page.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><line x1="86" y1="6" x2="86" y2="162" stroke="#f08c1f" stroke-width="1.5" stroke-dasharray="4 4"/><text x="76" y="26" font-size="12.5" fill="#526077" text-anchor="end">20,000</text><line x1="80" y1="22" x2="86" y2="22" stroke="#0f172a" stroke-width="1.5"/><text x="76" y="50" font-size="12.5" fill="#526077" text-anchor="end">10,000</text><line x1="80" y1="46" x2="86" y2="46" stroke="#0f172a" stroke-width="1.5"/><path d="M86 16 V72 H270" fill="none" stroke="#0f172a" stroke-width="1.5"/><path d="M100 60 L150 44 L200 50 L256 24" fill="none" stroke="#2f5fe0" stroke-width="2.5"/><text x="76" y="104" font-size="12.5" fill="#526077" text-anchor="end">8</text><line x1="80" y1="100" x2="86" y2="100" stroke="#0f172a" stroke-width="1.5"/><text x="76" y="128" font-size="12.5" fill="#526077" text-anchor="end">4</text><line x1="80" y1="124" x2="86" y2="124" stroke="#0f172a" stroke-width="1.5"/><path d="M86 94 V150 H270" fill="none" stroke="#0f172a" stroke-width="1.5"/><path d="M100 104 L150 128 L200 120 L256 142" fill="none" stroke="#2f5fe0" stroke-width="2.5"/><path d="M36 48 v5 h40 v-5" fill="none" stroke="#f08c1f" stroke-width="1.5"/></svg>
+          <dt><img src="img/logos/makie.svg" alt="" loading="lazy"><a href="https://docs.makie.org">Makie</a></dt>
+          <dd>Text is measured with the font it is drawn in. Each plot knows the room its labels need, so plot areas can line up across panels.</dd>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 168" aria-hidden="true"><rect x="14" y="30" width="272" height="46" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/><text x="30" y="58" font-size="14" fill="#e2e8f0" class="mono" textLength="193.2">x="dose",&#160;color="<tspan fill="#f6ad55">groop</tspan>"</text><path d="M173 65 q3.5 -5 7 0 t7 0 t7 0 t7 0 t7 0 t7 0" fill="none" stroke="#f08c1f" stroke-width="1.8"/><rect x="14" y="92" width="272" height="46" rx="8" fill="#fff4e8" stroke="#fff4e8" stroke-width="1.5"/><text x="30" y="120" font-size="14" fill="#a34a06" font-weight="600" class="mono">no column 'groop'</text></svg>
+          <dt><img src="img/logos/plotly.svg" alt="" loading="lazy"><a href="https://plotly.com/python/">Plotly</a></dt>
+          <dd>Plotly’s Python graph objects check property names and values by default and explain invalid settings.</dd>
+        </div>
+      </dl>
+      <p class="credit">Our palettes come from <a href="https://carto.com/carto-colors/">CARTO</a>, <a href="https://colorbrewer2.org">ColorBrewer</a>, <a href="https://jfly.uni-koeln.de/color/">Okabe and Ito</a>, and Tableau. The typeface is <a href="https://rsms.me/inter/">Inter</a>. The <a href="img/logos/LICENSES.txt">logos</a> belong to their projects, which are not connected with finalfigure and do not endorse it.</p>
+      <section class="features" id="adds" aria-labelledby="adds-title">
+        <h3 id="adds-title">Built into finalfigure</h3>
+        <p>One Python package for figure layout, export and manuscript review.</p>
+        <ul role="list">
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <path d="M23 27h312M23 66h312M23 105h312M23 144h312M48 14v147M101 14v147M154 14v147M207 14v147M260 14v147M313 14v147" stroke="#273550"/>
+                <path d="M32.0 151.9h.01M192.1 104.1h.01M58.2 149.4h.01M218.3 88.4h.01M84.4 123.0h.01M244.5 56.2h.01M110.6 90.8h.01" stroke="var(--mint)" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/>
+                <path d="M238.7 57.4h.01M270.7 62.1h.01M302.7 9.5h.01M72.8 102.7h.01M104.8 86.5h.01M136.8 107.0h.01M168.8 50.2h.01M232.9 53.6h.01M264.9 20.2h.01M296.9 51.2h.01M34.9 98.3h.01M99.0 107.6h.01M131.0 61.1h.01M163.0 95.2h.01M195.0 53.6h.01M259.0 63.3h.01M291.1 10.1h.01M323.1 39.4h.01M61.1 114.1h.01M125.1 118.5h.01M157.2 65.9h.01M189.2 83.3h.01M221.2 76.5h.01M285.2 70.8h.01M317.3 25.7h.01M55.3 126.2h.01" stroke="#91b0ff" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M151.3 78.0h.01M215.4 67.4h.01M247.4 43.1h.01M279.4 44.2h.01M311.4 33.3h.01M81.5 119.9h.01M113.5 98.0h.01M145.5 93.6h.01M177.5 89.0h.01M241.6 71.2h.01M273.6 53.7h.01M305.6 42.6h.01M43.6 142.5h.01M107.7 119.3h.01M139.7 107.0h.01M171.7 89.7h.01M203.7 91.3h.01M267.8 63.3h.01M299.8 55.9h.01M37.8 134.1h.01M69.8 134.6h.01M133.9 103.2h.01M165.9 99.6h.01M197.9 75.9h.01M229.9 73.1h.01" stroke="#91b0ff" stroke-opacity="1" stroke-width="6" stroke-linecap="round"/>
+                <path d="M64.0 114.2h.01M96.0 137.5h.01M128.1 103.1h.01M160.1 94.2h.01M224.1 59.2h.01M256.1 78.0h.01M288.2 54.6h.01M320.2 30.6h.01M90.2 103.4h.01M122.2 112.2h.01M154.3 102.7h.01M186.3 65.4h.01M250.3 47.7h.01M282.3 42.9h.01M314.4 47.6h.01M52.4 101.7h.01M116.4 93.3h.01M148.4 73.6h.01M180.5 90.3h.01M212.5 42.1h.01M276.5 41.4h.01M308.5 8.1h.01M46.6 132.4h.01M78.6 88.5h.01M142.6 92.2h.01" stroke="#91b0ff" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/>
+                <path d="M183.4 65.7h.01M49.5 115.4h.01M209.6 67.4h.01M75.7 119.3h.01M235.8 69.1h.01M101.9 115.6h.01M262.0 58.6h.01" stroke="var(--mint)" stroke-opacity="1" stroke-width="6" stroke-linecap="round"/>
+                <path d="M40.7 141.1h.01M200.8 74.1h.01M66.9 108.5h.01M227.0 46.6h.01M93.1 89.4h.01M253.2 36.5h.01" stroke="var(--mint)" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M28 138L326 34" stroke="#91b0ff" stroke-width="1.5"/>
+                <path d="M169 61L132 32H89" stroke="var(--amber)" stroke-width="1.8"/>
+                <circle cx="169" cy="61" r="9" fill="var(--amber)"/><circle cx="169" cy="61" r="4" fill="#192235"/>
+                <rect x="47" y="19" width="76" height="26" rx="5" fill="var(--amber)"/>
+                <text x="85" y="37" text-anchor="middle">Sample A</text>
+                <path d="M0 0l7 24 5-8 8 9 4-4-8-9 8-2Z" fill="white" stroke="#152747" stroke-linejoin="round" stroke-width="1.8" transform="translate(103 35)"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Keep labels in place</h4>
+              <p>Drag a label once. It follows its point when the data change and the point’s key stays the same.</p>
+            </div>
+          </li>
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <rect x="57" y="12" width="247" height="156" rx="7" fill="white"/>
+                <path d="M71 25h102v53H71zM184 25h105v53H184zM71 90h218v64H71z" fill="#e6eff9"/>
+                <text x="80" y="42">a</text><text x="80" y="110">c</text>
+                <path d="M103 69V52M114 69V43M125 69V49M136 69V37M147 69V42M158 69V54" stroke="#3260dc" stroke-width="7"/>
+                <path d="M104 135l30-18 28 6 36-16 22 9 24-14 30-1" stroke="#087c72" stroke-width="2.8"/>
+                <rect x="184" y="25" width="105" height="53" rx="3" fill="#152747"/>
+                <text x="193" y="42" fill="white">b</text>
+                <path transform="translate(1 -5) scale(.9 .85)" d="M240 87h.01M243.3 78.5h.01M246.6 92.5h.01M249.9 77.1h.01M253.2 77.6h.01M256.5 86.7h.01M259.8 68.6h.01M263.1 77.5h.01M266.4 78.4h.01M269.7 62.8h.01M273 76.7h.01M276.3 68.5h.01M279.6 59.7h.01M282.9 73.8h.01M286.2 58.5h.01M289.5 58.8h.01M292.8 68.1h.01M296.1 50h.01M299.4 58.7h.01M302.7 59.8h.01M306 44.1h.01M309.3 57.9h.01" stroke="#80debd" stroke-width="5.2" stroke-linecap="round"/>
+                <rect x="311" y="17" width="32" height="32" rx="6" fill="#d9e3f5"/>
+                <rect x="311" y="55" width="32" height="32" rx="6" fill="var(--mint)"/>
+                <path d="M327 41V25m-7 7 7-7 7 7M327 63v16m-7-7 7 7 7-7" stroke="#152747" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M0 0l7 24 5-8 8 9 4-4-8-9 8-2Z" fill="white" stroke="#152747" stroke-linejoin="round" stroke-width="1.8" transform="translate(334 75)"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Arrange panels</h4>
+              <p>Change panel order, columns, margins and gaps in your browser.</p>
+            </div>
+          </li>
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <g transform="translate(13 23)">
+                  <rect width="107" height="135" rx="5" fill="white"/>
+                  <text x="11" y="26" font-size="19">a</text>
+                  <path d="M16 40v55h78" stroke="#152747" stroke-width="1.4"/>
+                  <path d="M21 81l17-13 15 4 16-22 19-8" stroke="#3260dc" stroke-width="2"/>
+                  <path d="M21 90l17-7 15-7 16 2 19-17" stroke="#087c72" stroke-width="2"/>
+                  <text x="53.5" y="120" text-anchor="middle" font-size="14">Nature</text>
+                </g>
+                <g transform="translate(126 13)">
+                  <rect width="107" height="135" rx="5" fill="white"/>
+                  <text x="11" y="26" font-size="19" font-family="Georgia, serif">A</text>
+                  <path d="M16 40v55h78" stroke="#152747" stroke-width="1.4"/>
+                  <path d="M21 81l17-13 15 4 16-22 19-8" stroke="#bd420e" stroke-width="3"/>
+                  <path d="M21 90l17-7 15-7 16 2 19-17" stroke="#62889d" stroke-width="3"/>
+                  <text x="53.5" y="120" text-anchor="middle" font-size="14">NEJM</text>
+                </g>
+                <g transform="translate(239 23)">
+                  <rect width="107" height="135" rx="5" fill="white"/>
+                  <text x="11" y="26" font-size="19">A</text>
+                  <path d="M16 40v55h78" stroke="#152747" stroke-width="1.4"/>
+                  <path d="M21 81l17-13 15 4 16-22 19-8" stroke="#3260dc" stroke-width="2"/>
+                  <path d="M21 90l17-7 15-7 16 2 19-17" stroke="#087c72" stroke-width="2"/>
+                  <text x="53.5" y="120" text-anchor="middle" font-size="14">Science</text>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h4>Apply journal styles</h4>
+              <p>Set type and panel letters with Nature, NEJM or Science presets.</p>
+            </div>
+          </li>
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <rect x="52" y="10" width="204" height="160" rx="6" fill="white"/>
+                <path d="M85 123V93M104 123V69M123 123V58M142 123V87M161 123V49M180 123V39M199 123V58M218 123V73" stroke="#3260dc" stroke-width="14"/>
+                <path d="M73 130h159" stroke="#152747"/><text x="73" y="151">Time</text>
+                <rect x="183" y="38" width="140" height="29" rx="4" fill="#ffe2c2"/>
+                <text x="192" y="58" fill="#bd420e" font-size="15">Long annotation</text>
+                <path d="M256 6v168" stroke="#bd420e" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <circle cx="303" cy="109" r="17" fill="#bd420e"/>
+                <text x="303" y="117" fill="white" text-anchor="middle" font-size="23">!</text>
+              </svg>
+            </div>
+            <div>
+              <h4>Catch overflow</h4>
+              <p>By default, export stops if text extends beyond the page.</p>
+            </div>
+          </li>
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <g transform="translate(10 24)">
+                  <rect width="161" height="132" rx="8" fill="white"/>
+                  <text x="14" y="23">Original</text>
+                  <path d="M16 39v75h130" stroke="#152747" stroke-width="1.3"/>
+                  <path d="M30 113V93M47 113V76M64 113V88M81 113V67M98 113V55M115 113V77M132 113V87" stroke="#3260dc" stroke-width="11"/>
+                  <path d="M71 32h21v86H71z" stroke="#bd420e" stroke-width="2"/>
+                </g>
+                <g transform="translate(187 24)">
+                  <rect width="161" height="132" rx="8" fill="white"/>
+                  <text x="14" y="23">Revised</text>
+                  <path d="M16 39v75h130" stroke="#152747" stroke-width="1.3"/>
+                  <path d="M30 113V93M47 113V76M64 113V88M81 113V39M98 113V55M115 113V77M132 113V87" stroke="#3260dc" stroke-width="11"/>
+                  <path d="M71 32h21v86H71z" stroke="#bd420e" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h4>Review revisions</h4>
+              <p>Compare matching SVGs side by side and see where the drawings differ.</p>
+            </div>
+          </li>
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <g transform="translate(36 19)">
+                  <rect width="112" height="142" rx="6" fill="white"/>
+                  <text x="14" y="24">Run 1</text>
+                  <path d="M14 120h.01M31 83.6h.01M48 79.7h.01M65 83h.01M82 44.4h.01M16 109.8h.01M33 98.4h.01M50 66.1h.01M67 81.5h.01M84 55.5h.01M18 92.3h.01M35 105.7h.01M52 69.6h.01M69 65.2h.01M86 68.8h.01M20 86.6h.01M37 95.2h.01M54 84.4h.01M71 51.7h.01M88 67h.01M22 97.9h.01M39 77.8h.01M56 91.4h.01M73 55.5h.01M90 50.6h.01M24 111.1h.01M41 72.4h.01M58 80.7h.01M75 70.4h.01M92 37.4h.01M26 109.1h.01M43 83.9h.01M60 63.3h.01M77 77.1h.01M94 41.4h.01M28 92.5h.01M45 97h.01M62 58.2h.01M79 66.2h.01M96 56.3h.01M30 79.5h.01M47 94.6h.01M64 69.9h.01M81 48.9h.01M15 119.3h.01M32 83.8h.01M49 78h.01M66 82.8h.01" stroke="#3260dc" stroke-width="4.4" stroke-linecap="round"/>
+                  <rect x="13" y="121" width="84" height="5" rx="2" fill="#d9e3f5"/>
+                </g>
+                <g transform="translate(209 19)">
+                  <rect width="112" height="142" rx="6" fill="white"/>
+                  <text x="14" y="24">Run 2</text>
+                  <path d="M14 120h.01M31 83.6h.01M48 79.7h.01M65 83h.01M82 44.4h.01M16 109.8h.01M33 98.4h.01M50 66.1h.01M67 81.5h.01M84 55.5h.01M18 92.3h.01M35 105.7h.01M52 69.6h.01M69 65.2h.01M86 68.8h.01M20 86.6h.01M37 95.2h.01M54 84.4h.01M71 51.7h.01M88 67h.01M22 97.9h.01M39 77.8h.01M56 91.4h.01M73 55.5h.01M90 50.6h.01M24 111.1h.01M41 72.4h.01M58 80.7h.01M75 70.4h.01M92 37.4h.01M26 109.1h.01M43 83.9h.01M60 63.3h.01M77 77.1h.01M94 41.4h.01M28 92.5h.01M45 97h.01M62 58.2h.01M79 66.2h.01M96 56.3h.01M30 79.5h.01M47 94.6h.01M64 69.9h.01M81 48.9h.01M15 119.3h.01M32 83.8h.01M49 78h.01M66 82.8h.01" stroke="#3260dc" stroke-width="4.4" stroke-linecap="round"/>
+                  <rect x="13" y="121" width="84" height="5" rx="2" fill="#d9e3f5"/>
+                </g>
+                <path d="M167 84h24M167 97h24" stroke="var(--mint)" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Repeat an export</h4>
+              <p>Get identical files with the same data, fonts, settings, software and platform.</p>
+            </div>
+          </li>
+          <li>
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <g transform="translate(26 21)">
+                  <rect width="100" height="140" rx="3" fill="white"/>
+                  <path d="M11 12h69M11 17h79M11 22h69M11 27h79M11 106h78M11 111h78M11 116h78M11 121h78M11 126h55" stroke="#abbacf" stroke-width="2"/>
+                  <rect x="11" y="36" width="78" height="50" rx="3" fill="#d9e3f5"/>
+                  <path d="M18 76l10-7 14 4 17-17 11 6 12-15" stroke="#087c72" stroke-width="2.5"/>
+                  <text x="11" y="99" font-size="9">Figure 1</text>
+                </g>
+                <g transform="translate(130 9)">
+                  <rect width="100" height="140" rx="3" fill="white"/>
+                  <path d="M11 12h69M11 17h79M11 22h69M11 27h79M11 106h78M11 111h78M11 116h78M11 121h78M11 126h55" stroke="#abbacf" stroke-width="2"/>
+                  <rect x="11" y="36" width="78" height="50" rx="3" fill="#d9e3f5"/>
+                  <path d="M21 81V69M29 81V59M37 81V55M45 81V63M53 81V49M61 81V46M69 81V56M77 81V66" stroke="#3260dc" stroke-width="6"/>
+                  <text x="11" y="99" font-size="9">Figure 2</text>
+                </g>
+                <g transform="translate(234 21)">
+                  <rect width="100" height="140" rx="3" fill="white"/>
+                  <path d="M11 12h69M11 17h79M11 22h69M11 27h79M11 106h78M11 111h78M11 116h78M11 121h78M11 126h55" stroke="#abbacf" stroke-width="2"/>
+                  <rect x="11" y="36" width="78" height="50" rx="3" fill="#d9e3f5"/>
+                  <path d="M18 68L29 52l12 5 13 13 11-8 16-15" stroke="#087c72" stroke-width="2.5"/>
+                  <text x="11" y="99" font-size="9">Figure 3</text>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h4>Preview manuscript pages</h4>
+              <p>Pair SVGs with Markdown captions to preview the manuscript pages.</p>
+            </div>
+          </li>
+          <li id="extensions">
+            <div class="art">
+              <svg class="illustration" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+                <rect x="12" y="17" width="174" height="146" rx="7" fill="white"/>
+                <path d="M31 36v107h141" stroke="#abbacf" stroke-width="3"/>
+                <path d="M60 52h69M92 87h73M72 122h36" stroke="#94a3b8" stroke-width="5"/>
+                <path d="M60 52h.01M92 87h.01M108 122h.01" stroke="#2f5fe0" stroke-width="16" stroke-linecap="round"/>
+                <path d="M129 52h.01M165 87h.01M72 122h.01" stroke="var(--box)" stroke-width="16" stroke-linecap="round"/>
+                <path d="M202 90h24M214 78v24" stroke="white" stroke-width="6" stroke-linecap="round"/>
+                <path d="M263 56h25a14 14 0 1 1 24 0h25v25a14 14 0 1 0 0 24v25h-25a14 14 0 1 0-24 0h-25v-25a14 14 0 1 1 0-24Z" fill="var(--mint)"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Extensions coming soon</h4>
+              <p>You’ll be able to share custom plot types as Python packages.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <section class="start" id="start">
+    <div class="wrap">
+      <h2>Make your first figure</h2>
+      <div class="cols">
+        <div>
+          <h3>Install <a class="version" href="https://github.com/davidwumdphd/finalfigure/blob/main/CHANGELOG.md" title="View changelog">v0.1.0</a></h3>
+          <pre class="code" tabindex="0">pip install finalfigure</pre>
+          <p>Needs Python 3.12 or later. This is an early release, so function names and saved files may still change.</p>
+          <h3>Plot</h3>
+          <pre class="code" tabindex="0">import finalfigure as ff
+
+plot = (
+    ff.Figure(
+        {
+            <b>"dose"</b>: [<i>1</i>, <i>2</i>, <i>3</i>, <i>4</i>, <i>1</i>, <i>2</i>, <i>3</i>, <i>4</i>],
+            <b>"response"</b>: [<i>0.31</i>, <i>0.48</i>, <i>0.66</i>, <i>0.83</i>, <i>0.28</i>, <i>0.33</i>, <i>0.39</i>, <i>0.42</i>],
+            <b>"group"</b>: [<b>"Drug"</b>] * <i>4</i> + [<b>"Placebo"</b>] * <i>4</i>,
+        },
+        id=<b>"dose-response"</b>,
+    )
+    .size(<i>3.25</i>, <i>2.5</i>, unit=<b>"in"</b>)
+    .add(ff.line(), x=<b>"dose"</b>, y=<b>"response"</b>, color=<b>"group"</b>)
+    .add(ff.point(), x=<b>"dose"</b>, y=<b>"response"</b>, color=<b>"group"</b>)
+    .guide(axis=<b>"x"</b>, title=<b>"Dose (mg)"</b>)
+    .guide(axis=<b>"y"</b>, title=<b>"Response"</b>)
+)
+
+plot.savefig(<b>"dose-response.pdf"</b>)</pre>
+          <p>Also saves SVG and HTML, and PNG after <code>pip install "finalfigure[png]"</code>. Text in PDF and SVG files stays editable.</p>
+        </div>
+        <div>
+          <h3>Result</h3>
+          <div class="out"><div id="first" role="img" aria-label="Response rises with dose, faster for the drug than for placebo"></div></div>
+          <h3>Use an AI agent</h3>
+          <pre class="code" tabindex="0">finalfigure skill</pre>
+          <p>Run it once to teach your agent to use finalfigure. Then ask for a figure in plain words.</p>
+        </div>
+        <div>
+          <h3>Guides</h3>
+          <ul class="guides">
+          <li><a href="docs.html#charts">Charts</a>: common charts and their options</li>
+          <li><a href="docs.html#pages">Pages</a>: multi-panel figures and size presets</li>
+          <li><a href="docs.html#styling">Styling</a>: themes, palettes, project styles and fonts</li>
+          <li><a href="docs.html#annotations">Moving labels</a>: saved adjustments</li>
+          <li><a href="docs.html#export">Export</a>: file types, printed size and page checks</li>
+          <li><a href="docs.html#review-pages">Comparing and assembling</a>: the two read-only pages</li>
+          <li><a href="docs.html#how-it-works">How it works</a>: design and guarantees</li>
+          </ul>
+        </div>
+        <div>
+          <h3 id="how-to-cite">How to cite</h3>
+          <p>If you use finalfigure in a paper, please cite the version you used. Citation is optional.</p>
+          <p>Wu D. <cite>finalfigure</cite> (version 0.1.0) [Python package]. <a href="https://github.com/davidwumdphd/finalfigure">https://github.com/<wbr>davidwumdphd/<wbr>finalfigure</a></p>
+          <p><a href="https://github.com/davidwumdphd/finalfigure/blob/main/CITATION.cff">Citation metadata</a></p>
+          <p>If you used the default palette, please credit CARTO separately.</p>
+          <p>Colors adapted from <a href="https://github.com/CartoDB/CartoColor">CARTOColors Bold</a> by CARTO (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p>finalfigure is free under the <a href="https://github.com/davidwumdphd/finalfigure/blob/main/LICENSE">MIT license</a>. It covers static 2D figures.</p>
+      <nav aria-label="Footer">
+        <a href="index.html#how-to-cite">How to cite</a>
+        <a href="https://github.com/davidwumdphd/finalfigure/issues">Report a bug</a>
+        <a href="https://github.com/davidwumdphd/finalfigure/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a class="github" href="https://github.com/davidwumdphd/finalfigure"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg>GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finalfigure review: {{title}}</title>
+<link rel="icon" href="data:,">
+<style>
+{{css}}</style>
+</head>
+<body>
+<header>
+  <h1>finalfigure &middot; review</h1>
+  <div class="figure-id">{{title}}</div>
+  <div class="controls">
+    <label class="slider">zoom<input type="range" id="ff-zoom" min="10" max="400" value="100"><span id="ff-zoom-value">1.00x</span></label>
+    <button type="button" class="minibtn" id="ff-fit">fit</button>
+    <a class="minibtn" href="export.pdf" data-kind="pdf" download>PDF</a>
+    <a class="minibtn" href="export.svg" data-kind="svg" download>SVG</a>
+  </div>
+</header>
+<main>
+<section class="stage" id="ff-stage"><div class="card"><div id="ff-figure"></div></div></section>
+<aside>
+  <p class="status" id="ff-download-status" role="status"></p>
+  <div class="inspector-tabs" role="tablist" aria-label="Editor controls">
+    <button type="button" role="tab" id="ff-figure-tab" aria-selected="true" aria-controls="ff-figure-panel">Figure settings</button>
+    <button type="button" role="tab" id="ff-style-tab" aria-selected="false" aria-controls="ff-style-panel" tabindex="-1" hidden>Style</button>
+    <button type="button" role="tab" id="ff-labels-tab" aria-selected="false" aria-controls="ff-labels-panel" tabindex="-1">Label positions</button>
+  </div>
+
+  <section class="inspector-page active" id="ff-figure-panel" role="tabpanel" aria-labelledby="ff-figure-tab"><div class="inspector-inner">
+    <p class="settings-note">Changes preview and save automatically. Dimensions are inches; text and strokes use points.</p>
+    <p id="ff-settings-unavailable" class="meta" hidden></p>
+    <template id="ff-size-context">
+      <div class="size-context">
+        <svg id="ff-size-paper" viewBox="0 0 612 792" role="img"><rect class="paper" x="2" y="2" width="608" height="788"/><rect class="usable" x="72" y="72" width="468" height="648"/><rect class="panel-size" id="ff-size-rect" x="72" y="72" width="0" height="0"/></svg>
+        <div class="meta"><p>Letter &middot; 8.5 &times; 11 in<br>1 in margins on every side</p><p class="size-summary" id="ff-size-summary"></p><p id="ff-size-fit"></p></div>
+      </div>
+      <p class="meta size-gap-note">Templates set both dimensions using width-to-height ratios. Widths use the usable page area before gaps. Text and stroke sizes stay fixed.</p>
+    </template>
+    <form id="ff-settings-form">
+      <div id="ff-settings-fields"></div>
+      <div class="settings-actions">
+        <div class="actions"><button type="button" id="ff-settings-discard" disabled>Revert unsaved changes</button></div>
+        <div class="status" id="ff-settings-status" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+    <form id="ff-page-form" hidden>
+      <p class="page-facts" id="ff-page-facts"></p>
+      <fieldset class="settings-fields" id="ff-page-fields" aria-label="Page layout"></fieldset>
+      <p class="meta">Columns share the usable width after margins and gaps. Text and stroke sizes stay fixed.</p>
+      <section id="ff-panel-library" hidden aria-labelledby="ff-panel-library-heading">
+        <h2 class="page-order-heading" id="ff-panel-library-heading">Panel library</h2>
+        <div class="panel-picker">
+          <label class="settings-field" for="ff-panel-picker"><span>Saved figure</span><select id="ff-panel-picker" aria-describedby="ff-panel-library-hint"></select></label>
+          <button type="button" class="minibtn" id="ff-panel-add">Add panel</button>
+        </div>
+        <p class="hint" id="ff-panel-library-hint"></p>
+      </section>
+      <h2 class="page-order-heading" id="ff-page-order-heading" tabindex="-1">Panel order</h2>
+      <ol class="page-order" id="ff-page-order"></ol>
+      <p class="hint">Panel labels follow this order. Click a label in the page to adjust its position.</p>
+      <div class="settings-actions">
+        <div class="actions"><button type="button" id="ff-page-discard" disabled>Revert unsaved changes</button></div>
+        <div class="status" id="ff-page-status" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+  </div></section>
+
+  <section class="inspector-page" id="ff-style-panel" role="tabpanel" aria-labelledby="ff-style-tab" inert><div class="inspector-inner">
+    <form id="ff-page-style-form">
+      <label class="settings-field style-scope" for="ff-page-style-scope"><span>Edit style for</span><select id="ff-page-style-scope"></select></label>
+      <p class="settings-note" id="ff-page-style-hint"></p>
+      <div id="ff-page-style-fields"></div>
+      <div class="settings-actions">
+        <div class="actions"><button type="button" id="ff-page-style-discard" disabled>Revert unsaved changes</button></div>
+        <div class="status" id="ff-page-style-status" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+  </div></section>
+
+  <section class="inspector-page" id="ff-labels-panel" role="tabpanel" aria-labelledby="ff-labels-tab" inert><div class="inspector-inner">
+    <h2>Selection</h2>
+    <div id="ff-selection"></div>
+    <div class="offsets">
+      <label>dx pt<input type="number" step="any" id="ff-dx"></label>
+      <label>dy pt<input type="number" step="any" id="ff-dy"></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="ff-save">save</button>
+      <button type="button" id="ff-reset">reset</button>
+    </div>
+    <div class="status" id="ff-status"></div>
+    <h2>Annotation items</h2>
+    <div id="ff-items"></div>
+    <h2>Saved adjustments</h2>
+    <div id="ff-adjustments"></div>
+    <div class="hint">Drag an editable label to place it; releasing saves and redraws its leader. Or type an exact offset and press <code>save</code>. Offsets are absolute and measured in points from the label's anchor. <code>reset</code> returns one item to automatic placement.</div>
+  </div></section>
+</aside>
+</main>
+<script type="application/json" id="ff-view">{{view}}</script>
+<script type="module">
+{{js}}</script>
+</body>
+</html>

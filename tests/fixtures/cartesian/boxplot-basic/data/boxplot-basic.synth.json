@@ -1,0 +1,23 @@
+{
+  "levels": ["Control", "Treatment A", "Treatment B"],
+  "rows": [
+    {"id": "c0", "group": "Control", "value": 1.0},
+    {"id": "c1", "group": "Control", "value": 1.6},
+    {"id": "c2", "group": "Control", "value": 2.0},
+    {"id": "c3", "group": "Control", "value": 2.4},
+    {"id": "c4", "group": "Control", "value": 2.8},
+    {"id": "c5", "group": "Control", "value": 3.2},
+    {"id": "a0", "group": "Treatment A", "value": 1.2},
+    {"id": "a1", "group": "Treatment A", "value": 2.1},
+    {"id": "a2", "group": "Treatment A", "value": 2.5},
+    {"id": "a3", "group": "Treatment A", "value": 3.0},
+    {"id": "a4", "group": "Treatment A", "value": 3.4},
+    {"id": "a5", "group": "Treatment A", "value": 7.8},
+    {"id": "b0", "group": "Treatment B", "value": 2.0},
+    {"id": "b1", "group": "Treatment B", "value": 2.4},
+    {"id": "b2", "group": "Treatment B", "value": 2.8},
+    {"id": "b3", "group": "Treatment B", "value": 3.2},
+    {"id": "b4", "group": "Treatment B", "value": 3.6},
+    {"id": "b5", "group": "Treatment B", "value": 4.0}
+  ]
+}

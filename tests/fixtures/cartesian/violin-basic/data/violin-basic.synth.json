@@ -1,0 +1,31 @@
+{
+  "levels": ["Control", "Treatment A", "Treatment B"],
+  "bandwidth": 0.5,
+  "grid": [0.0, 9.0, 81.0],
+  "rows": [
+    {"group": "Control", "value": 1.0},
+    {"group": "Control", "value": 1.4},
+    {"group": "Control", "value": 1.8},
+    {"group": "Control", "value": 2.0},
+    {"group": "Control", "value": 2.3},
+    {"group": "Control", "value": 2.7},
+    {"group": "Control", "value": 3.0},
+    {"group": "Control", "value": 3.3},
+    {"group": "Treatment A", "value": 1.2},
+    {"group": "Treatment A", "value": 1.8},
+    {"group": "Treatment A", "value": 2.4},
+    {"group": "Treatment A", "value": 3.0},
+    {"group": "Treatment A", "value": 3.5},
+    {"group": "Treatment A", "value": 4.0},
+    {"group": "Treatment A", "value": 4.6},
+    {"group": "Treatment A", "value": 5.2},
+    {"group": "Treatment B", "value": 2.5},
+    {"group": "Treatment B", "value": 3.0},
+    {"group": "Treatment B", "value": 3.6},
+    {"group": "Treatment B", "value": 4.1},
+    {"group": "Treatment B", "value": 4.4},
+    {"group": "Treatment B", "value": 4.8},
+    {"group": "Treatment B", "value": 5.3},
+    {"group": "Treatment B", "value": 5.8}
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "autosize": "none",
+  "axes": [
+    {
+      "grid": false,
+      "orient": "bottom",
+      "scale": "x",
+      "title": "time",
+      "values": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "grid": false,
+      "orient": "left",
+      "scale": "y",
+      "title": "response",
+      "values": [
+        0,
+        3,
+        6,
+        9
+      ]
+    }
+  ],
+  "background": "white",
+  "data": [
+    {
+      "name": "raw",
+      "values": [
+        {
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "x": 1.0,
+          "y": 2.6
+        },
+        {
+          "x": 2.0,
+          "y": 1.8
+        },
+        {
+          "x": 3.0,
+          "y": 4.5
+        },
+        {
+          "x": 4.0,
+          "y": 3.8
+        },
+        {
+          "x": 5.0,
+          "y": 5.7
+        },
+        {
+          "x": 6.0,
+          "y": 5.0
+        },
+        {
+          "x": 7.0,
+          "y": 7.4
+        },
+        {
+          "x": 8.0,
+          "y": 6.7
+        },
+        {
+          "x": 9.0,
+          "y": 8.2
+        }
+      ]
+    },
+    {
+      "name": "rolling",
+      "values": [
+        {
+          "smooth": 1.8,
+          "x": 0.0
+        },
+        {
+          "smooth": 1.8,
+          "x": 1.0
+        },
+        {
+          "smooth": 2.966666666666667,
+          "x": 2.0
+        },
+        {
+          "smooth": 3.3666666666666667,
+          "x": 3.0
+        },
+        {
+          "smooth": 4.666666666666667,
+          "x": 4.0
+        },
+        {
+          "smooth": 4.833333333333333,
+          "x": 5.0
+        },
+        {
+          "smooth": 6.033333333333334,
+          "x": 6.0
+        },
+        {
+          "smooth": 6.366666666666667,
+          "x": 7.0
+        },
+        {
+          "smooth": 7.433333333333334,
+          "x": 8.0
+        },
+        {
+          "smooth": 7.449999999999999,
+          "x": 9.0
+        }
+      ]
+    },
+    {
+      "name": "loess",
+      "values": [
+        {
+          "smooth": 1.1606556984610321,
+          "x": 0.0
+        },
+        {
+          "smooth": 1.9728879642587454,
+          "x": 1.0
+        },
+        {
+          "smooth": 2.8174142634166266,
+          "x": 2.0
+        },
+        {
+          "smooth": 3.5582512800315085,
+          "x": 3.0
+        },
+        {
+          "smooth": 4.386559304479746,
+          "x": 4.0
+        },
+        {
+          "smooth": 5.083424503668694,
+          "x": 5.0
+        },
+        {
+          "smooth": 5.84482225431418,
+          "x": 6.0
+        },
+        {
+          "smooth": 6.515156156550406,
+          "x": 7.0
+        },
+        {
+          "smooth": 7.284889981151138,
+          "x": 8.0
+        },
+        {
+          "smooth": 8.029968949421098,
+          "x": 9.0
+        }
+      ]
+    }
+  ],
+  "height": 220,
+  "marks": [
+    {
+      "encode": {
+        "enter": {
+          "fill": {
+            "value": "#1a1a1f"
+          },
+          "size": {
+            "value": 36
+          },
+          "x": {
+            "field": "x",
+            "scale": "x"
+          },
+          "y": {
+            "field": "y",
+            "scale": "y"
+          }
+        }
+      },
+      "from": {
+        "data": "raw"
+      },
+      "type": "symbol"
+    },
+    {
+      "encode": {
+        "enter": {
+          "stroke": {
+            "value": "#4c78a8"
+          },
+          "strokeWidth": {
+            "value": 2.0
+          },
+          "x": {
+            "field": "x",
+            "scale": "x"
+          },
+          "y": {
+            "field": "smooth",
+            "scale": "y"
+          }
+        }
+      },
+      "from": {
+        "data": "rolling"
+      },
+      "sort": {
+        "field": "x"
+      },
+      "type": "line"
+    },
+    {
+      "encode": {
+        "enter": {
+          "stroke": {
+            "value": "#f58518"
+          },
+          "strokeWidth": {
+            "value": 2.0
+          },
+          "x": {
+            "field": "x",
+            "scale": "x"
+          },
+          "y": {
+            "field": "smooth",
+            "scale": "y"
+          }
+        }
+      },
+      "from": {
+        "data": "loess"
+      },
+      "sort": {
+        "field": "x"
+      },
+      "type": "line"
+    }
+  ],
+  "padding": {
+    "bottom": 37,
+    "left": 46,
+    "right": 14,
+    "top": 10
+  },
+  "scales": [
+    {
+      "domain": [
+        -0.5,
+        9.5
+      ],
+      "name": "x",
+      "range": [
+        0,
+        360
+      ],
+      "type": "linear",
+      "zero": false
+    },
+    {
+      "domain": [
+        0,
+        9
+      ],
+      "name": "y",
+      "range": [
+        220,
+        0
+      ],
+      "type": "linear",
+      "zero": true
+    }
+  ],
+  "width": 360
+}

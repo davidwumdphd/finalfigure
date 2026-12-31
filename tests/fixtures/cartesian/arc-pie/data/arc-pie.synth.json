@@ -1,0 +1,12 @@
+{
+  "cx": 130.0,
+  "cy": 110.0,
+  "r": 54.0,
+  "width": 260.0,
+  "height": 220.0,
+  "slices": [
+    {"key": "alpha", "share": 0.55, "fill": "#ea580c"},
+    {"key": "beta", "share": 0.3, "fill": "#c43522"},
+    {"key": "gamma", "share": 0.15, "fill": "#9f1239"}
+  ]
+}

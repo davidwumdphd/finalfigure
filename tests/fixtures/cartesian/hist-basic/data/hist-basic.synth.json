@@ -1,0 +1,33 @@
+{
+  "field": "value",
+  "width": 0.5,
+  "start": 0.0,
+  "counts": [5, 7, 4, 6, 3],
+  "rows": [
+    {"value": 0.05},
+    {"value": 0.12},
+    {"value": 0.2},
+    {"value": 0.33},
+    {"value": 0.41},
+    {"value": 0.52},
+    {"value": 0.6},
+    {"value": 0.68},
+    {"value": 0.75},
+    {"value": 0.81},
+    {"value": 0.9},
+    {"value": 0.97},
+    {"value": 1.05},
+    {"value": 1.18},
+    {"value": 1.3},
+    {"value": 1.42},
+    {"value": 1.55},
+    {"value": 1.62},
+    {"value": 1.7},
+    {"value": 1.83},
+    {"value": 1.91},
+    {"value": 1.98},
+    {"value": 2.05},
+    {"value": 2.2},
+    {"value": 2.45}
+  ]
+}

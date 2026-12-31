@@ -1,0 +1,43 @@
+.switch { margin-bottom: .25rem; color: var(--ink); font-weight: 500; }
+.switch span {
+  width: 28px; height: 16px; padding: 2px; border-radius: 8px;
+  background: var(--track); transition: background-color .15s;
+}
+.switch span::before {
+  content: ""; display: block; width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; transition: transform .15s;
+}
+.switch[aria-checked="true"] span { background: var(--flag); }
+.switch[aria-checked="true"] span::before { transform: translateX(12px); }
+.panels { padding-left: 1rem; }
+.dot {
+  flex: none; width: 8px; height: 8px; border: 2px solid var(--track);
+  border-radius: 50%; background: var(--track);
+}
+.dot[data-tone="ok"] { border-color: var(--ok); background: var(--ok); }
+.dot[data-tone="shift"] { border-color: var(--muted); background: none; }
+.dot[data-tone="flag"] { border-color: var(--flag); background: var(--flag); }
+.dot[data-tone="no"] { border-color: var(--no); background: var(--no); }
+
+.status {
+  display: inline-block; padding: 0 .5rem; border-radius: 4px;
+  background: var(--hover); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 20px;
+}
+.status[data-tone="ok"] { background: var(--ok-fill); color: var(--ok-on); }
+.status[data-tone="flag"] { background: var(--flag-fill); color: var(--flag-on); }
+.status[data-tone="no"] { background: var(--no-fill); color: var(--no-on); }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: .75rem; }
+.sides > div { min-width: 0; }
+
+/* Figures are drawn on white in either mode, so the colors on them are fixed. */
+.sheet {
+  position: relative; display: block; min-height: 4rem; background: #fff;
+  outline: 1px solid var(--line); border-radius: 2px; cursor: zoom-in;
+}
+.sheet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sheet img { display: block; width: 100%; height: auto; }
+.resized .sheet img { outline: 1px solid #c9c7c1; }
+.boxes { position: absolute; inset: 0; clip-path: inset(-4px); opacity: 0; transition: opacity .15s; }
+[data-boxes="on"] .boxes { opacity: 1; }
+.boxes i { position: absolute; border: 2px solid #ea580c; border-radius: 3px; }
+.boxes i.shift { border: 1px dashed #64748b; }
