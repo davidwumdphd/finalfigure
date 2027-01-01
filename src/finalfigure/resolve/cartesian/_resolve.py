@@ -53,7 +53,9 @@ from ._annotations import (
     _position_text_annotations,
     _validate_direct_label,
 )
-from ._checks import check_alone, check_bars, check_covered, check_hidden, check_positions, check_text, can_crop
+from ._checks import (
+    can_crop, check_alone, check_bars, check_brackets, check_covered, check_hidden, check_positions, check_text,
+)
 from ._chrome import (
     _LEGEND_GRID_BELOW_DY,
     _LEGEND_GRID_DY,
@@ -70,7 +72,6 @@ from ._chrome import (
     _option,
     _reject_undrawn_ticks,
     _tick_theme,
-    _ticks_drawn,
     _x_label_flush,
     _y_axis_theme,
 )
@@ -87,6 +88,7 @@ from ._infer import (
     legend_row,
     needs_inference,
     overhang,
+    position_columns,
 )
 from ._layers import EDGE_PT
 from ._marks import CARTESIAN_MARKS, Backdrop, Drawn, Plot, _cartesian_color_point, bar_outline, point_ink, shows
@@ -129,6 +131,8 @@ def _plan_cartesian(
         raise ValueError("sina() and boxplot() place their groups at 0, 1, 2 on their own x scale; remove the band x scale")
     label = _validate_direct_label(fig, table)
     ir1 = arrange(fig, ir1, table, partial(axis_places, fig, ir1, table), partial(axis_spec, fig, ir1, table))
+    if any(layer.text_field for layer in ir1.layers):
+        ir1, _, _ = position_columns(ir1, table, faces)
     # The completed figure carries inferred values too, so note what the author set.
     inferred, authored = needs_inference(fig), _authored_domain_axes(fig)
     framed = fig.layout is not None
@@ -160,7 +164,8 @@ def _key_by_category(
         if authored.key is not None or len(set(names)) < len(names):
             break
         # A layer that names its own key column keeps it.
-        layers = tuple(replace(layer, table=table) if authored.key and layer.table is None and layer.x_field else layer
+        layers = tuple(replace(layer, table=table)
+                       if authored.key and layer.table is None and (layer.x_field or layer.text_field) else layer
                        for authored, layer in pairs)
         return replace(plan, ir1=replace(plan.ir1, layers=layers)), replace(table, keys=names)
     return plan, table
@@ -184,6 +189,7 @@ def _colored_outline(layer: ResolvedLayer) -> bool:
 
 def _legend(
     fig: Figure, ir1: ResolvedFigure, marks: Sequence[Sequence[Drawn]], panel: Rect, inter: bytes, above: float,
+    *, right: float = 0.0,
 ) -> tuple[Group, ...]:
     """The legend beside ``panel``, or in a row that leaves ``above`` free over it. ``marks``
     holds what each layer draws."""
@@ -242,7 +248,7 @@ def _legend(
             left += guides.measure_pt(inter, title, title_size) + guides.LEGEND_ENTRY_GAP
     else:
         title = _legend_title(fig, ir1.color_field)
-        left, top = panel.x + panel.w + LEGEND_DX, panel.y
+        left, top = panel.x + panel.w + right + LEGEND_DX, panel.y
         pos = Pos(left, top - LEGEND_TITLE_DY)
     legend = guides.build_legend(Pos(left, top), swatches, inter, th, row=bool(row))
     if not title:
@@ -259,7 +265,8 @@ def _draw_layers(
     color = fig.scales.get("color")
     if not isinstance(color, SequentialScaleSpec):
         marks = draw_marks(table, plot)
-        return marks, _legend(fig, ir1, plot.drawn, panel, inter, overhang(fig, ir1, table, plot.faces, panel)[1])
+        _, above, right = overhang(fig, ir1, table, plot.faces, panel)
+        return marks, _legend(fig, ir1, plot.drawn, panel, inter, above, right=right)
 
     layer = ir1.layers[0]
     scale = SequentialColorScale.from_hex(color.domain, color.range_)
@@ -308,30 +315,30 @@ def _draw_axes(
     th = ir1.theme
     base = th if plan.transformed else axis_theme(th)
     x_theme = _tick_theme(fig, base, "x")
+    y_theme = _y_axis_theme(fig, base)
     # A category axis without the default frame has no title unless one is set.
     set_title = {channel: _option(fig, "axis", channel, "title", "") for channel in ("x", "y")}
     if _axes_suppressed(fig):
         axis_x, axis_y = Group(role="axis", id="axis-x", items=()), Group(role="axis", id="axis-y", items=())
     else:
         if x_band is not None and angle:
-            dy = (x_theme.tick_len_pt + th.tick_gap_pt + guides._vega_alphabetic_baseline(th.label_size_pt)
-                  if plan.inferred else 9.0)
+            dy = (x_theme.tick_len_pt + x_theme.tick_gap_pt + guides._vega_alphabetic_baseline(x_theme.label_size_pt)
+                  if x_theme.show_ticks else 9.0)
             axis_x = guides.build_rotated_band_x_axis(
                 panel, x_band, inter, x_theme, label_angle=angle, label_dy=dy,
                 title=ir1.x_title if plan.inferred else set_title["x"],
-                draw_ticks=plan.inferred and _ticks_drawn(fig, "x"),
             )
         else:
             axis_x = guides.bottom_axis(
                 panel, zip(x_ticks, x_labels), inter, x_theme, ir1.x_title or None,
-                draw_ticks=_ticks_drawn(fig, "x"), minor_positions=minor("x", x_scale),
+                minor_positions=minor("x", x_scale),
                 label_flush=_x_label_flush(fig),
             )
-        bare = y_band is not None and not plan.inferred
+        framed_rows = y_band is not None and not plan.inferred
         axis_y = guides.left_axis(
-            panel, zip(y_ticks, y_labels), inter, _y_axis_theme(fig, base),
-            set_title["y"] if bare else ir1.y_title, suffix="/cartesian" if y_band is None else "",
-            draw_ticks=not bare and _ticks_drawn(fig, "y"), draw_spine=not bare,
+            panel, zip(y_ticks, y_labels), inter, y_theme,
+            set_title["y"] if framed_rows else ir1.y_title, suffix="/cartesian" if y_band is None else "",
+            category_rows=y_band is not None,
             minor_positions=minor("y", y_scale),
         )
     _reject_undrawn_ticks(fig, "x", axis_x)
@@ -462,10 +469,19 @@ def _resolve_cartesian(
     groups = (grid, panel_group, *axes, *marks, *legends)
     root = Group(role="root", id="root", items=tuple((Pos(0.0, 0.0), g) for g in groups))
     doc = Document(width_pt=ir1.width_pt, height_pt=ir1.height_pt, root=root, symbols=symbols)
+    brackets = [(layer.mark_key, group) for layer, group in zip(ir1.layers, marks) if layer.physical_bracket]
+    if brackets:
+        check_brackets(brackets, groups, faces)
     if plan.inferred:
         authored_x, authored_y = plan.authored_axes
+        # Offset brackets may extend into the margin, subject to text and page checks.
+        checked = doc
+        if brackets:
+            outside = {id(group) for _, group in brackets}
+            items = tuple((pos, group) for pos, group in root.items if id(group) not in outside)
+            checked = replace(doc, root=replace(root, items=items))
         _validate_inferred_mark_clearance(
-            doc, check_x=not authored_x, check_y=not authored_y,
+            checked, check_x=not authored_x, check_y=not authored_y,
             allowed_overflow=_baseline_overflow(plan, x_scale, y_scale),
         )
     return doc

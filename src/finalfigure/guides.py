@@ -179,10 +179,7 @@ def build_x_axis(panel, x_scale: ContinuousScale, inter: bytes, th: ResolvedThem
                        label_role="label", title_role="title")
 
 
-# Band x-axis (draw_ticks=False, e.g. a histogram): NO tick marks, and labels +
-# title packed tight against the axis so they fit a small canvas. _BAND_LABEL_GAP is
-# the label baseline gap below the (tickless) axis; _BAND_LABEL_TITLE_GAP is the
-# constant label->title baseline distance.
+# Without ticks, pack the labels and title close to the x axis.
 _BAND_LABEL_GAP = 1.2
 _BAND_LABEL_TITLE_GAP = 14.3
 
@@ -220,27 +217,26 @@ _MINOR_TICK = 0.6  # the length of an unlabeled tick, next to a labeled one
 def bottom_axis(
     panel: Rect, ticks: Iterable[tuple[float, str]], inter: bytes, th: ResolvedTheme,
     title: str | None, *, axis_id: str = "axis-x", label_flush: bool = False,
-    draw_ticks: bool = True, minor_positions: Iterable[float] = (),
+    minor_positions: Iterable[float] = (),
     label_role: str = "axis", title_role: str = "axis",
 ) -> Group:
     """An x axis from tick positions and labels. ``minor_positions`` get a tick mark but no
-    label. Without tick marks, as on a category axis, the labels sit closer to the axis."""
+    label. Without tick marks, the labels sit closer to the axis."""
     y = panel.y + panel.h
     stroke = Stroke(th.axis_gray, th.axis_width_pt)
     spine = _hrule(panel.x, panel.x + panel.w, y, stroke)
     items: list[tuple[Pos, Item]] = [(Pos(0.0, 0.0), spine)]
-    # Ticked axes use Vega's estimate. Band labels use the font's ascent.
-    label_top = y + th.tick_len_pt + th.tick_gap_pt if draw_ticks else y + _BAND_LABEL_GAP
+    label_top = y + th.tick_len_pt + th.tick_gap_pt if th.show_ticks else y + _BAND_LABEL_GAP
     ascent = (
-        _vega_alphabetic_baseline(th.label_size_pt) if draw_ticks
+        _vega_alphabetic_baseline(th.label_size_pt) if th.show_ticks
         else _ascent(inter, th.label_size_pt)
     )
     baseline = label_top + ascent
 
-    for x in minor_positions if draw_ticks else ():
+    for x in minor_positions if th.show_ticks else ():
         items.append((Pos(0.0, 0.0), _vrule(x, y, y + _MINOR_TICK * th.tick_len_pt, _tick_stroke(th))))
     for x, label in ticks:
-        if draw_ticks:
+        if th.show_ticks:
             items.append((Pos(0.0, 0.0), _vrule(x, y, y + th.tick_len_pt, _tick_stroke(th))))
         run = ir_glyphrun(inter, label, th.label_size_pt, label_role, th.ink)
         width = measure_pt(inter, label, th.label_size_pt)
@@ -248,7 +244,7 @@ def bottom_axis(
         items.append((Pos(left, baseline), run))
     # Scatter retains an empty title run. Other axes pass None to omit it.
     if title is not None:
-        if draw_ticks:
+        if th.show_ticks:
             title_y = (
                 label_top + th.label_size_pt + th.title_gap_pt
                 + _vega_alphabetic_baseline(th.title_size_pt)
@@ -295,7 +291,7 @@ def _y_label_metrics(
 
 def _left_labels(
     panel: Rect, ticks: Iterable[tuple[float, str]], inter: bytes, th: ResolvedTheme,
-    *, draw_ticks: bool = True, draw_spine: bool = True,
+    *, draw_spine: bool = True,
 ) -> tuple[list[tuple[Pos, Item]], float]:
     items: list[tuple[Pos, Item]] = []
     stroke = Stroke(th.axis_gray, th.axis_width_pt)
@@ -307,7 +303,7 @@ def _left_labels(
     line_height = th.label_size_pt + _Y_LABEL_LINE_GAP
     widest = 0.0
     for y, label in ticks:
-        if draw_ticks:
+        if th.show_ticks:
             tick = _hrule(panel.x - th.tick_len_pt, panel.x, y, _tick_stroke(th))
             items.append((Pos(0.0, 0.0), tick))
         lines = label.split("\n")
@@ -357,8 +353,7 @@ def _rotated_label(
 
 def build_rotated_band_x_axis(panel, band, inter: bytes, th: ResolvedTheme,
                               *, label_angle: float, label_dy: float,
-                              title: str = "",
-                              draw_ticks: bool = False) -> Group:
+                              title: str = "") -> Group:
     """A bottom category axis with labels rotated about their right end. ``label_angle`` is
     in SVG degrees, so -45 rises to the right."""
     y_base = panel.y + panel.h
@@ -368,7 +363,7 @@ def build_rotated_band_x_axis(panel, band, inter: bytes, th: ResolvedTheme,
     label_widths: list[float] = []
     for level in band.levels:
         cx = band.center(level)
-        if draw_ticks:
+        if th.show_ticks:
             tick = _vrule(cx, y_base, y_base + th.tick_len_pt, _tick_stroke(th))
             items.append((Pos(0.0, 0.0), tick))
         anchor = (cx, y_base + label_dy)
@@ -465,13 +460,13 @@ def build_legend_grid(panel: Rect, swatches: Mapping[str, Swatch], inter: bytes,
 
 def left_axis(
     panel: Rect, ticks: Iterable[tuple[float, str]], inter: bytes, th: ResolvedTheme,
-    title: str, *, suffix: str = "", draw_ticks: bool = True, draw_spine: bool = True,
+    title: str, *, suffix: str = "", category_rows: bool = False,
     minor_positions: Iterable[float] = (),
 ) -> Group:
     """A y axis from tick positions and labels. A label may have several lines.
     ``minor_positions`` get a tick mark but no label."""
-    items, widest = _left_labels(panel, ticks, inter, th, draw_ticks=draw_ticks, draw_spine=draw_spine)
-    for y in minor_positions if draw_ticks else ():
+    items, widest = _left_labels(panel, ticks, inter, th, draw_spine=not category_rows or th.show_ticks)
+    for y in minor_positions if th.show_ticks else ():
         items.append((Pos(0.0, 0.0), _hrule(panel.x - _MINOR_TICK * th.tick_len_pt, panel.x, y, _tick_stroke(th))))
     if title:
         items.append(_left_title(panel, title, _left_title_x(panel, th, widest), inter, th, suffix=suffix))

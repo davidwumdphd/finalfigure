@@ -73,10 +73,6 @@ def _label_angle(fig: Figure, channel: str) -> float:
                  if g.label_angle), 0.0)
 
 
-def _ticks_drawn(fig: Figure, channel: str) -> bool:
-    return _option(fig, "axis", channel, "ticks") is not False
-
-
 def _x_label_flush(fig: Figure) -> bool:
     """Whether the end tick labels stay inside the panel."""
     return _option(fig, "axis", "x", "label_flush") is True
@@ -99,14 +95,24 @@ def _grid_control(fig: Figure) -> tuple[set[str], RGB | None, tuple[float, ...]]
 _TICK_OPTIONS = {"tick_length": "tick_len_pt", "tick_width": "tick_width_pt"}
 
 
+def _ticks_sized(fig: Figure, channel: str) -> bool:
+    return any(_option(fig, "axis", channel, name) is not None for name in _TICK_OPTIONS)
+
+
 def _tick_theme(fig: Figure, th: ResolvedTheme, channel: str) -> ResolvedTheme:
-    return _themed(fig, th, "axis", channel, _TICK_OPTIONS)
+    """An axis can request ticks by showing them or specifying their size."""
+    ticks = _option(fig, "axis", channel, "ticks")
+    if ticks is None:
+        ticks = th.show_ticks or _ticks_sized(fig, channel)
+    if ticks != th.show_ticks:
+        th = replace(th, show_ticks=bool(ticks))
+    return _themed(fig, th, "axis", channel, _TICK_OPTIONS) if th.show_ticks else th
 
 
 def _y_axis_theme(fig: Figure, th: ResolvedTheme) -> ResolvedTheme:
     """``th`` with the y-axis guide's ticks, gaps and label size."""
-    th = _themed(fig, th, "axis", "y", {
-        **_TICK_OPTIONS, "title_gap": "title_gap_pt", "label_size": "label_size_pt",
+    th = _themed(fig, _tick_theme(fig, th, "y"), "axis", "y", {
+        "title_gap": "title_gap_pt", "label_size": "label_size_pt",
     })
     gap = _option(fig, "axis", "y", "label_gap")
     return th if gap is None else replace(th, tick_gap_pt=float(gap) - th.tick_len_pt)
@@ -114,7 +120,8 @@ def _y_axis_theme(fig: Figure, th: ResolvedTheme) -> ResolvedTheme:
 
 def _reject_undrawn_ticks(fig: Figure, channel: str, axis: Group) -> None:
     """Fail when an axis guide sizes tick marks that this axis does not draw."""
-    sized = any(_option(fig, "axis", channel, name) is not None for name in _TICK_OPTIONS)
+    if _option(fig, "axis", channel, "ticks") is False:
+        return  # A separate guide can hide sized ticks and restore them later.
     # The first line is the axis itself.
-    if sized and sum(isinstance(item, Path) for _, item in axis.items) < 2:
+    if _ticks_sized(fig, channel) and sum(isinstance(item, Path) for _, item in axis.items) < 2:
         raise ValueError(f"the {channel} axis draws no tick marks, so tick_length and tick_width have no effect")

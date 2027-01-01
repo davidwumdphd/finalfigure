@@ -138,6 +138,18 @@ def test_facet_row_order_and_json_round_trip() -> None:
     assert canonical.to_svg() == reversed_rows.to_svg()
 
 
+def test_facet_reopens_with_a_row_label_shifted_in_from_below_the_scale() -> None:
+    data = {"id": ["a", "b"], "panel": ["One", "Two"], "x": [0.25, 0.55],
+            "y": [0.25, 0.8], "anchor": [-0.01, 0.8], "note": ["Here", "There"]}
+    plot = (ff.Figure(data).add(ff.point(), key="id", x="x", y="y")
+            .add(ff.text(align="left", dy=-8), text="note", y="anchor")
+            .scale(x=ff.linear(domain=[0, 1]), y=ff.linear(domain=[0, 1]))
+            .facet("panel", cols=2).size(500, 265, unit="pt"))
+    saved = nodes.from_json(plot.to_json())
+    assert "Here" in ff.to_svg(saved)
+    ff.check(ff.resolve(saved), overlaps=True, trimmed=True)
+
+
 def test_facet_points_and_text_share_numeric_domains() -> None:
     def labeled(data: dict[str, list[object]]) -> ff.FigureBuilder:
         return _plot(data).add(ff.text(), text="id", y="y", x=ff.val(8.))

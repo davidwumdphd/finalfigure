@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.1
+
+- A new guide and two example packages show how to write Python extensions
+  for forest plots, paired measurements and group intervals.
+- The release check builds the examples and reopens their figures in a clean
+  environment without the extensions.
+- Brackets can keep their hook length and offset in points when a figure resizes.
+  If a bracket with a fixed hook length or a nonzero offset crosses text,
+  finalfigure now identifies the affected label.
+- Single plots can display formatted value columns next to each row, as facets do.
+- Tick marks now appear by default even when you set the frame and both scales.
+  Older figures may gain ticks beside category rows or under rotated category labels.
+  Use `ticks=False` on the affected axis to restore the previous appearance.
+  Axis settings override the theme or journal style, including on shared facet axes.
+
 ## 0.1.0
 
 First public release.

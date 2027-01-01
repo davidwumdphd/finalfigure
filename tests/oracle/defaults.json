@@ -219,7 +219,9 @@
   "width": "1.25"
  },
  "SigBracket": {
+  "hook_unit": "'data'",
   "ink": "''",
+  "offset_pt": "0.0",
   "text": "''",
   "text_dx": "0.0",
   "text_dy": "0.0",

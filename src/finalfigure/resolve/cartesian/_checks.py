@@ -57,7 +57,7 @@ def check_style(layer: ResolvedLayer) -> None:
 def can_crop(layer: ResolvedLayer) -> tuple[bool, bool]:
     """Whether a set range on x and on y may cut a layer off. A bar, or an area that rises from
     a baseline, shows an amount, which must be whole. So must the height of a band."""
-    if layer.mark_kind == "bar" or layer.binned and layer.mark_kind == "rect_xy":
+    if layer.mark_kind in ("bar", "text") or layer.binned and layer.mark_kind == "rect_xy":
         return False, False
     if layer.mark_kind == "area":
         return not layer.x2_field, bool(layer.x2_field)
@@ -73,7 +73,7 @@ def check_positions(
 
     ``crop`` allows values outside the plot on x and on y, where the layer ``can_crop``."""
     kind = layer.mark_kind
-    if kind == "text":
+    if kind == "text" and (not layer.text_field or layer.x_field is not None or layer.x_const is not None):
         return
     crop = tuple(map(min, crop, can_crop(layer)))
     rows = drawn_rows(layer, table, color)
@@ -376,6 +376,25 @@ def check_text(groups: list[Group], faces: FaceSet, categories: dict[str, set[st
             fix = ("draw them on a date axis with ff.temporal(), or rotate the labels" if apart and _ISO_DATE.fullmatch(a) and _ISO_DATE.fullmatch(b)
                    else "enlarge the figure, shorten the text, rotate the labels, or use fewer categories")
             raise ValueError(f"the text {a!r} would run into {b!r}; {fix}")
+
+
+def check_brackets(brackets: list[tuple[str | None, Group]], groups: Sequence[Group], faces: FaceSet) -> None:
+    """Check each stroke separately so labels can sit between the hooks."""
+    labels = [(owner, text, polygon) for owner in groups for text, polygon in text_boxes(owner, faces)]
+    for key, group in brackets:
+        for item, transform, _, _ in _placed_items(group):
+            if not isinstance(item, Path) or not shows(item):
+                continue
+            stroke = corners(transform, path_ink(item))
+            for owner, text, polygon in labels:
+                if not polygons_have_gap(stroke, polygon, 0.0):
+                    name = f"bracket {key!r}" if key else "a bracket"
+                    if owner is group:
+                        setting = "text_dx" if item.points[0] == item.points[2] else "text_dy"
+                        raise ValueError(f"{name} crosses its own label {text!r}. "
+                                         f"Use {setting} to move the label without moving the bracket.")
+                    raise ValueError(f"{name} crosses the text {text!r}. "
+                                     "Adjust offset_pt, shorten the hooks, or move the label.")
 
 
 def check_covered(marks: list[Group], chrome: list[Group], symbols: tuple[Symbol, ...], faces: FaceSet) -> None:

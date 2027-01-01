@@ -16,8 +16,8 @@ from typing import NamedTuple
 
 from finalfigure import guides
 from finalfigure.fonts import FaceSet
-from finalfigure.geom import RGB, Rect, Stroke
-from finalfigure.ink import MITER_LIMIT, glyph_run_ink, path_ink, text_boxes
+from finalfigure.geom import RGB, Path, Rect, Stroke, _placed_items
+from finalfigure.ink import MITER_LIMIT, corners, glyph_run_ink, path_ink, text_boxes
 from finalfigure.layout import PanelRequest, bottom_band, left_band, place_panel
 from finalfigure.resolve.pipeline import (
     _MAX_PASSES,
@@ -298,7 +298,7 @@ def _reach(
         return Extreme(axis_number(spec, value), pad)
 
     kind = layer.mark_kind
-    if kind == "text":
+    if kind == "text" and not layer.text_field:
         return [], []
     if kind in ("rule", "sig_bracket"):
         values = _constants(layer, channel)
@@ -306,8 +306,9 @@ def _reach(
                 label := next((value for value in values if isinstance(value, str) and not _NUMBER.fullmatch(value)), None)):
             raise ValueError(f"{kind} is at {label!r}, but no data sets the {channel} categories; "
                              f"declare the {channel} scale with ff.band(...)")
-        # A bracket's hooks point toward lower values from its one constant position.
-        hooks = [at(value - layer.hook, 0.0) for value in values if len(values) == 1] if kind == "sig_bracket" else []
+        hooks = []
+        if kind == "sig_bracket" and layer.hook_unit == "data" and len(values) == 1:
+            hooks.append(at(values[0] - layer.hook, 0.0))
         return [at(value, pad) for value in values], hooks
     # A segment has flat ends, so its stroke widens only the axis it is placed on.
     # A whisker keeps the room, which holds it off the axis line.
@@ -645,20 +646,57 @@ def _x_label_ends(fig: Figure, theme: ResolvedTheme, faces: FaceSet, panel: Rect
             yield left + ink.x0, left + ink.x1
 
 
+def row_text_width(
+    layer: ResolvedLayer, table: Table, faces: FaceSet, size: float, rows: Iterable[int] | None = None,
+) -> float:
+    column = table.column(layer.text_field, printed=True)
+    if layer.text_format and column.dtype == "str":
+        raise ValueError(f"text format {layer.text_format!r} needs numbers, but column {column.name!r} holds text")
+    font = faces.at(layer.text_weight)
+    values = column.values if rows is None else (column.values[i] for i in rows)
+    return max((measure_pt(font, format(value, layer.text_format), size) for value in values), default=0.0)
+
+
+def position_columns(
+    ir1: ResolvedFigure, table: Table, faces: FaceSet, *, faceted: bool = False,
+) -> tuple[ResolvedFigure, float, float]:
+    """Measure once across all rows so sparse panels share the same column positions."""
+    margin = max(6., ir1.theme.label_size_pt * 0.7)
+    right = margin
+    layers = []
+    for layer in ir1.layers:
+        if layer.text_field and layer.x_const is None and layer.x_field is None:
+            source = layer.rows(table)
+            rows = None if faceted else drawn_rows(layer, source, ir1.color)
+            width = row_text_width(layer, source, faces, layer.text_size or ir1.theme.label_size_pt, rows)
+            offset = right + 3.0 + layer.dx
+            layer = replace(layer, dx=offset - guides.align_dx(layer.align, width))
+            right = offset + width + margin
+        layers.append(layer)
+    return replace(ir1, layers=tuple(layers)), margin, right
+
+
 def overhang(
     fig: Figure, ir1: ResolvedFigure, table: Table, faces: FaceSet, panel: Rect,
-) -> tuple[float, float]:
-    """How much space text placed on the data needs at the right of the plot and above it."""
-    right = top = 0.0
+) -> tuple[float, float, float]:
+    """Right and top reach, and space before a side legend for columns and offset brackets."""
+    right = top = legend_dx = 0.0
     if any(layer.mark_kind in ("text", "sig_bracket") for layer in ir1.layers):
         plot = Plot(ir1, panel, _x_scale_and_ticks(fig, panel)[0], _y_scale_and_ticks(fig, panel)[0], faces)
         for layer in ir1.layers:
             if layer.mark_kind in ("text", "sig_bracket"):
-                group = CARTESIAN_MARKS[layer.mark_kind](layer, table, plot)
-                for _, corners in text_boxes(group, faces):
-                    right = max(right, max(x for x, _ in corners) - panel.x - panel.w)
-                    top = max(top, panel.y - min(y for _, y in corners))
-    return right, top
+                group = CARTESIAN_MARKS[layer.mark_kind](layer, layer.rows(table), plot)
+                boxes = [box for _, box in text_boxes(group, faces)]
+                if layer.physical_bracket:
+                    boxes.extend(corners(t, path_ink(item)) for item, t, _, _ in _placed_items(group)
+                                 if isinstance(item, Path))
+                for box in boxes:
+                    end = max(x for x, _ in box) - panel.x - panel.w
+                    if layer.text_field or layer.physical_bracket:
+                        legend_dx = max(legend_dx, end)
+                    right = max(right, end)
+                    top = max(top, panel.y - min(y for _, y in box))
+    return right, top, legend_dx
 
 
 def infer_frame(
@@ -689,7 +727,9 @@ def infer_frame(
             top=above + max(legend_above, top), bottom=below,
             legend_h=legend.h if legend is not None and beside >= right else 0.0, request=request,
         )
-        text_right, text_top = overhang(fig, ir1, table, faces, panel)
+        text_right, text_top, legend_dx = overhang(fig, ir1, table, faces, panel)
+        if legend is not None:
+            text_right = max(text_right, legend_dx + beside)
         if text_top and legend is None:
             text_top += legend_above  # a row of names goes above the text
         # End tick labels may use the page margin, less the _TOL that this loop stops within.

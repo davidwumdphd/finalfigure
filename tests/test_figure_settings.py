@@ -56,6 +56,18 @@ def _apply(session: ReviewSession, **changes: object) -> dict:
     return session.settings(revision=session.payload()["state"]["revision"], changes=changes)
 
 
+def test_hiding_ticks_and_reopening_preserves_their_size(tmp_path: Path) -> None:
+    path = _plot().guide(axis="x", tick_length=6, tick_width=1.2).save_spec(tmp_path)
+    session = ReviewSession(path, root=tmp_path)
+    original = ff.to_svg(session.figure, root=tmp_path)
+    _apply(session, x_show_ticks=False)
+    reopened = ReviewSession(path, root=tmp_path)
+    assert not reopened.payload()["state"]["settings"]["values"]["x_show_ticks"]
+    assert ff.to_svg(reopened.figure, root=tmp_path) != original
+    _apply(reopened, x_show_ticks=True)
+    assert ff.to_svg(reopened.figure, root=tmp_path) == original
+
+
 def test_style_sizes_are_independent_and_marks_keep_data_coordinates(tmp_path: Path) -> None:
     original = _plot()
     styled = original.style(label_size_pt=12, tick_label_size_pt=7, title_size_pt=10,

@@ -4,7 +4,7 @@ Everything public is here, usually as ``import finalfigure as ff``. Start from
 ``ff.Figure(data)``, or see ``ff.page`` for several figures at their printed size.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from finalfigure.spec.builder import (
     ComposeBuilder,

@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from finalfigure.font import font_face, load_faces
-from finalfigure.resolve.cartesian._chrome import _grid_control, _option
+from finalfigure.resolve.cartesian._chrome import _grid_control, _tick_theme
 from finalfigure.resolve.pipeline import _axis_titles
 from finalfigure.resolve.style import validate_style_figure
 from finalfigure.scales.ticks import tick_texts
@@ -155,6 +155,7 @@ def style_values(owner: Figure | Page, figures: list[Figure]) -> dict[str, objec
 def panel_values(figure: Figure) -> dict[str, object]:
     """Every setting in ``PANEL_SETTINGS`` as the figure is drawn now."""
     values = style_values(figure, [figure])
+    theme = resolve_theme(figure.theme_ref)
     hidden_grids, _, _ = _grid_control(figure)
     for axis, title in zip(("x", "y"), _axis_titles(figure, figure.layers, ""), strict=True):
         scale = figure.scales[axis]
@@ -164,7 +165,7 @@ def panel_values(figure: Figure) -> dict[str, object]:
             f"{axis}_max": scale.domain[1],
             f"{axis}_ticks": scale.ticks,
             f"{axis}_tick_format": _tick_format(scale),
-            f"{axis}_show_ticks": _option(figure, "axis", axis, "ticks") is not False,
+            f"{axis}_show_ticks": _tick_theme(figure, theme, axis).show_ticks,
             f"{axis}_show_grid": axis not in hidden_grids,
         })
     return values
@@ -230,10 +231,12 @@ def _edit_axis(figure: Figure, axis: str, changes: dict) -> Figure:
     shown = {setting: changes[name] for name, setting in (("title", "title"), ("show_ticks", "ticks"))
              if name in changes}
     if shown:
-        mine = [guide.kind == "axis" and guide.channel == axis for guide in guides]
-        guides = [guide.clone(**shown) if own else guide for guide, own in zip(guides, mine, strict=True)]
-        if not any(mine):
-            guides.append(Guide(kind="axis", channel=axis, **shown))
+        last = next((g for g in reversed(guides) if g.kind == "axis" and g.channel == axis), None)
+        # Keep a saved tick size separate from the switch that temporarily hides it.
+        if last is None or (shown.get("ticks") is False and (last.tick_length or last.tick_width)):
+            guides = [*guides, Guide(kind="axis", channel=axis, **shown)]
+        else:
+            guides = [g.clone(**shown) if g is last else g for g in guides]
     if "show_grid" in changes:
         hidden = {channel for channel in ("x", "y")
                   if (not changes["show_grid"] if channel == axis else channel in _grid_control(figure)[0])}

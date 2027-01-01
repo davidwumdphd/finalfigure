@@ -23,7 +23,7 @@ from _marks_cases import _items, _walk
 from PIL import Image
 
 import finalfigure as ff
-from finalfigure.geom import RGB, Document, GlyphRun, Markers, Path
+from finalfigure.geom import RGB, Document, GlyphRun, Markers, Path, _placed_items
 from finalfigure.resolve import ResolveError
 from finalfigure.scales.ticks import nice, tick_texts, ticks
 
@@ -274,6 +274,95 @@ def test_a_group_is_drawn_and_marked_at_its_own_label(kind: str) -> None:
 def _text_place(doc: Document, text: str) -> tuple[float, float]:
     return next((pos.x, pos.y) for group, _ in _walk(doc.root) for pos, item in group.items
                 if isinstance(item, GlyphRun) and item.text == text)
+
+
+@pytest.mark.parametrize("vertical", [True, False])
+def test_bracket_points_survive_reload_and_resize(tmp_path: pathlib.Path, vertical: bool) -> None:
+    across, along = ("x", "y") if vertical else ("y", "x")
+    plot = (ff.Figure({"group": ["A", "B"], "n": [0.4, 0.6]}, id="pair")
+            .add(ff.point(), **{along: "group", across: "n"})
+            .scale(**{across: ff.linear(ticks=[0.5, 1], tick_labels=["half", "one"])})
+            .add(ff.sig_bracket(hook=5, hook_unit="pt", offset_pt=42), key="pair",
+                 **{along: ff.val("A"), along + "2": ff.val("B"), across: ff.val(1)}))
+    plot.save_spec(tmp_path)
+    saved = ff.Figure.load(tmp_path / "pair" / "spec.json")
+    index = 0 if vertical else 1
+    for width in (382, 504):
+        doc = saved.size(width, width / 2, unit="pt").resolve()
+        start, end, *hooks = _corners(doc, "segment/pair")
+        target = _ticks(doc, across)["one"] + (42 if vertical else -42)
+        assert (start[index], end[index]) == pytest.approx((target, target))
+        ends = sorted(pt[1 - index] for pt in (start, end))
+        assert ends == pytest.approx(sorted(_ticks(doc, along).values()))
+        assert [math.dist(a, b) for a, b in itertools.batched(hooks, 2)] == pytest.approx([5, 5])
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+def test_bracket_reports_how_to_move_its_own_label(vertical: bool) -> None:
+    axis = ff.linear(domain=[0, 100])
+    plot = (ff.Figure({"x": [25, 75], "y": [25, 75]}).add(ff.point(), x="x", y="y")
+            .scale(x=axis, y=axis))
+    along, across = ("y", "x") if vertical else ("x", "y")
+    span = {along: ff.val(25), along + "2": ff.val(75), across: ff.val(90)}
+    setting, shift = ("text_dx", 3) if vertical else ("text_dy", -3)
+    bracket = ff.sig_bracket(hook=5, hook_unit="pt", width=2, text="P = 0.003")
+    with pytest.raises(ResolveError, match=f"bracket 'pair' crosses its own label .*{setting}"):
+        plot.add(bracket, key="pair", **span).resolve()
+    plot.add(bracket.clone(**{setting: shift}), key="pair", **span).resolve()
+
+
+def test_bracket_must_clear_the_printed_values() -> None:
+    data = {"row": ["A", "B", "C"], "n": [0.6, 0.1, 0.4], "note": ["High", "Low", "Middle of the range"]}
+    plot = (ff.Figure(data, y="row").add(ff.point(), key="row", x="n")
+            .add(ff.text(align="left", format=".0%"), text="n")
+            .add(ff.text(align="left"), text="note").scale(y=ff.band(data["row"])))
+    span = dict(x=ff.val(1), y=ff.val("A"), y2=ff.val("C"))
+    with pytest.raises(ResolveError, match="bracket 'pair' crosses the text 'Middle of the range'"):
+        plot.add(ff.sig_bracket(hook=5, hook_unit="pt", offset_pt=90), key="pair", **span).resolve()
+    plot.add(ff.sig_bracket(hook=5, hook_unit="pt", offset_pt=112), key="pair", **span).resolve()
+
+
+@pytest.mark.parametrize("along, offset", [("y", -30), ("x", -8)])
+def test_negative_bracket_offsets_must_clear_axis_labels(along: str, offset: int) -> None:
+    across = "x" if along == "y" else "y"
+    rows = ["Alpha group", "Beta group", "Gamma group"] if along == "y" else ["A", "B", "C"]
+    plot = (ff.Figure({"row": rows, "n": [0.3, 0.7, 0.6]})
+            .add(ff.point(), **{along: "row", across: "n"})
+            .scale(**{along: ff.band(rows), across: ff.linear(domain=[0, 1])}))
+    span = {along: ff.val(rows[0]), along + "2": ff.val(rows[-1]), across: ff.val(0)}
+    with pytest.raises(ResolveError, match=f"bracket crosses the text {rows[0]!r}"):
+        plot.add(ff.sig_bracket(hook=-5, hook_unit="pt", offset_pt=offset), **span).resolve()
+    plot.add(ff.sig_bracket(hook=-5, hook_unit="pt", offset_pt=-2), **span).resolve()
+
+
+def test_framed_annotation_can_sit_between_bracket_hooks_but_not_on_one() -> None:
+    axis = ff.linear(domain=[0, 1], ticks=[0, 1], tick_labels=["0", "1"])
+    plot = (ff.Figure({"x": [0.1, 0.9], "y": [0.1, 0.9]}).add(ff.point(), x="x", y="y")
+            .scale(x=axis, y=axis).frame(50, 50, 50, 50)
+            .add(ff.sig_bracket(hook=32, hook_unit="pt", offset_pt=36, text="Note", text_dx=4),
+                 x=ff.val(0.5), y=ff.val(0.2), y2=ff.val(0.8)))
+    # The annotation and the bracket have identical text but move independently.
+    note = ff.text(content="Note", id="note", dx=18, dy=3)
+    plot.add(note, x=ff.val(0.5), y=ff.val(0.5)).resolve()
+    with pytest.raises(ResolveError, match="bracket crosses the text 'Note'"):
+        plot.add(note, x=ff.val(0.5), y=ff.val(0.8)).resolve()
+
+
+def test_value_columns_follow_rows_and_leave_room_for_a_legend() -> None:
+    data = {"row": ["A", "B", "C"], "n": [0.6, 0.1, 0.4], "note": ["High", "Low", "Middle"],
+            "team": ["Red", "Red", "Blue"]}
+    for order in (["A", "B", "C"], ["C", "A", "B"]):
+        plot = (ff.Figure(data, y="row").add(ff.point(), key="row", x="n", color="team")
+                .add(ff.text(align="left", format=".0%"), text="n")
+                .add(ff.text(align="left"), text="note")
+                .scale(y=ff.band(order)).guide(legend="color", orient="right"))
+        doc = plot.resolve()
+        locations = {run.text: (t.e, t.f) for run, t, _, _ in _placed_items(doc.root) if isinstance(run, GlyphRun)}
+        for row, value, label in zip(data["row"], data["n"], data["note"], strict=True):
+            x, y = locations[format(value, ".0%")]
+            assert (y, locations[label][1]) == pytest.approx((locations[row][1],) * 2)
+            assert x < locations[label][0] < locations["Red"][0]
+        ff.check(doc, overlaps=True, trimmed=True)
 
 
 # --- colors and panels -------------------------------------------------------------------

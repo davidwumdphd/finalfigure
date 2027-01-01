@@ -31,7 +31,7 @@
   <main class="wrap">
     <div class="mast">
       <h1>API reference</h1>
-      <a class="release" href="https://github.com/davidwumdphd/finalfigure/blob/main/CHANGELOG.md">v0.1.0</a>
+      <a class="release" href="https://github.com/davidwumdphd/finalfigure/blob/main/CHANGELOG.md">v0.1.1</a>
     </div>
     <div class="book">
       <aside>
@@ -94,9 +94,11 @@ page = ff.page(id=&quot;demo&quot;, size=&quot;letter&quot;).row([plot], widths=
 <pre class="signature"><code>ff.Figure.guide(**kw)</code></pre>
 <p>Configure one axis, legend or grid per call.</p><ul>
 <li><strong>Either axis.</strong> Choose <code>axis="x"</code> or <code>axis="y"</code>.
-Set <code>title</code> and show or hide tick marks with <code>ticks=True</code> or <code>ticks=False</code>.
-Set tick positions on the scale. With ticks visible, <code>tick_length</code> and <code>tick_width</code>
-take positive values in points. Use <code>axis="none"</code> to hide both axes.</li>
+Set <code>title</code> here and tick positions on the scale. Tick marks appear by default.
+Use <code>ticks=True</code> or <code>ticks=False</code> to override the theme or journal style,
+including on shared facet axes. On a single plot, setting <code>tick_length</code> or
+<code>tick_width</code> to a positive number of points also shows the marks.
+Use <code>axis="none"</code> to hide both axes.</li>
 <li><strong>X only.</strong> Use <code>label_flush=True</code> to keep end labels inside the panel.
 For category labels, <code>label_angle</code> takes angles from -90 to 0 degrees.</li>
 <li><strong>Y only.</strong> Set <code>label_gap</code>, <code>title_gap</code> and <code>label_size</code>
@@ -256,18 +258,18 @@ plot.savefig(&quot;rectangles.svg&quot;)</code></pre><p><img src="img/charts/rec
 <a href="docs.html#charts-rectangles">Related guide</a> <a href="#rect_xy">Link to ff.rect_xy</a>
 </div></details>
 <details id="text">
-<summary><code>ff.text</code><span>Place a label at a fixed position or format values from a column in a facet.</span></summary>
+<summary><code>ff.text</code><span>Place a fixed label or print a column of values beside a plot.</span></summary>
 <div class="answer">
 <pre class="signature"><code>ff.text(*, content=&#x27;&#x27;, dx=0.0, dy=0.0, align=&#x27;center&#x27;, baseline=&#x27;middle&#x27;, fill=&#x27;&#x27;, size=0.0, angle=0.0, weight=400, id=None, format=&#x27;&#x27;)</code></pre>
-<p>Use <code>content</code> with <code>x=ff.val(...)</code> and <code>y=ff.val(...)</code> for a fixed label. In a facet, map <code>text</code> to a column and use <code>format=&quot;.2f&quot;</code> for two decimal places. Set an <code>id</code> to save position changes for an unrotated fixed label in a declared Cartesian frame.</p><pre data-language="Python"><code>plot = plot.add(ff.text(content=&quot;A&quot;), x=ff.val(2), y=ff.val(3))
+<p>Map <code>y</code> and <code>text</code> and omit <code>x</code> for a value column. Use <code>format=&quot;.2f&quot;</code> for two decimal places. In facets, supply <code>x</code> to position the values inside each panel. For a fixed label, use <code>content</code> with <code>x=ff.val(...)</code> and <code>y=ff.val(...)</code>. Set an <code>id</code> to save position changes for an unrotated fixed label in a declared Cartesian frame.</p><pre data-language="Python"><code>plot = plot.add(ff.text(content=&quot;A&quot;), x=ff.val(2), y=ff.val(3))
 plot.savefig(&quot;api-text.svg&quot;)</code></pre><p><img src="img/charts/api-text.svg" alt="A label at x = 2 and y = 3 on the scatterplot" /></p>
 <a href="docs.html#charts-values-and-brackets">Related guide</a> <a href="#text">Link to ff.text</a>
 </div></details>
 <details id="sig_bracket">
 <summary><code>ff.sig_bracket</code><span>A significance bracket.</span></summary>
 <div class="answer">
-<pre class="signature"><code>ff.sig_bracket(*, hook, width=1.0, ink=&#x27;&#x27;, text=&#x27;&#x27;, text_size=0.0, text_dx=0.0, text_dy=0.0, text_fill=&#x27;&#x27;, text_weight=400)</code></pre>
-<p>For a vertical one give <code>x=ff.val(position)</code> and its ends as <code>y</code> and <code>y2</code>; for a horizontal one <code>y</code>, <code>x</code> and <code>x2</code>. An end is a number or the name of a band. <code>hook</code> is how far the ends turn back toward the data, in data units. <code>text</code> is centered on the bracket, moved by <code>text_dx</code> and <code>text_dy</code> points.</p><pre data-language="Python"><code>ff.sig_bracket(hook=3, text=&quot;*&quot;)</code></pre>
+<pre class="signature"><code>ff.sig_bracket(*, hook, hook_unit=&#x27;data&#x27;, offset_pt=0.0, width=1.0, ink=&#x27;&#x27;, text=&#x27;&#x27;, text_size=0.0, text_dx=0.0, text_dy=0.0, text_fill=&#x27;&#x27;, text_weight=400)</code></pre>
+<p>For a vertical one give <code>x=ff.val(position)</code> and its ends as <code>y</code> and <code>y2</code>; for a horizontal one <code>y</code>, <code>x</code> and <code>x2</code>. An end is a number or the name of a band. <code>offset_pt</code> shifts the bracket right (vertical) or up (horizontal) in points. <code>hook</code> uses data units by default. Set <code>hook_unit=&quot;pt&quot;</code> for fixed lengths pointing left or down. <code>text_dx</code> and <code>text_dy</code> move the midpoint label in points.</p><pre data-language="Python"><code>ff.sig_bracket(hook=3, text=&quot;*&quot;)</code></pre>
 <a href="docs.html#charts-values-and-brackets">Related guide</a> <a href="#sig_bracket">Link to ff.sig_bracket</a>
 </div></details>
 <details id="arc">
