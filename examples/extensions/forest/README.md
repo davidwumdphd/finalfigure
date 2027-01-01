@@ -5,7 +5,7 @@ point estimate, a low and high bound, and an optional vertical reference line.
 You supply all the numbers. The package does no statistical calculations.
 
 Run `uv pip install .` from this directory in a fresh Python 3.12 or 3.13
-environment. This installs the recipe and finalfigure 0.1.0.
+environment. This installs the recipe and finalfigure 0.1.1.
 
 ## Example
 

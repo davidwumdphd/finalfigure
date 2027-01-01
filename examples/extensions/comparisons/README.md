@@ -2,7 +2,7 @@
 
 This example package adds paired dots and group intervals to finalfigure.
 Run `uv pip install .` from this directory in a fresh Python 3.12 or 3.13
-environment. This installs the recipes and finalfigure 0.1.0.
+environment. This installs the recipes and finalfigure 0.1.1.
 
 A colleague with the same version of finalfigure can open the saved drawing,
 move a label, resize it and export it without the extension.
@@ -109,5 +109,5 @@ top-level Python interface and produce normal version 2 files.
 To open the result in the page editor, run this from the same directory.
 
 ```console
-uv run --isolated --no-project --with "finalfigure==0.1.0" finalfigure review plots/review/page/spec.json
+uv run --isolated --no-project --with "finalfigure==0.1.1" finalfigure review plots/review/page/spec.json
 ```

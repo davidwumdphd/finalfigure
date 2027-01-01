@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
-- A guide to writing Python extensions and two example packages for finalfigure
-  0.1.0. They draw forest plots, paired measurements and group intervals.
+- A new guide and two example packages show how to write Python extensions
+  for forest plots, paired measurements and group intervals.
 - The release check builds the examples and reopens their figures in a clean
   environment without the extensions.
 - Brackets can keep their hook length and offset in points when a figure resizes.

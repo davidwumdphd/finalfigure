@@ -81,7 +81,7 @@ and function from [A dot plot](#a-dot-plot) into
 name = "finalfigure-dots"
 version = "0.1.0a1"
 requires-python = ">=3.12"
-dependencies = ["finalfigure==0.1.0"]
+dependencies = ["finalfigure==0.1.1"]
 
 [build-system]
 requires = ["hatchling"]
@@ -141,12 +141,12 @@ callbacks and private finalfigure imports out of the recipe.
 
 For movable labels, give each annotation a stable ID and each point a stable
 key. A layer index can select the current target but makes a poor ID because
-it changes when layers move. Version 0.1.0 permits one directly labeled layer
+it changes when layers move. Version 0.1.1 permits one directly labeled layer
 per figure. See [Moving labels by hand](annotations.md).
 
 ## Compatibility
 
-These examples target finalfigure 0.1.0. The supported approach uses the
+These examples target finalfigure 0.1.1. The supported approach uses the
 documented Python functions to build a standard figure. Custom renderers,
 new mark classes and code that runs when a figure opens are outside this
 interface. Keep the exact version pin until you test another version.

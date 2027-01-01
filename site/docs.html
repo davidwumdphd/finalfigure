@@ -31,7 +31,7 @@
   <main class="wrap">
     <div class="mast">
       <h1>Documentation</h1>
-      <a class="release" href="https://github.com/davidwumdphd/finalfigure/blob/main/CHANGELOG.md">v0.1.0</a>
+      <a class="release" href="https://github.com/davidwumdphd/finalfigure/blob/main/CHANGELOG.md">v0.1.1</a>
     </div>
     <div class="book">
       <aside>
@@ -1328,7 +1328,7 @@ wide.savefig(&quot;wide.pdf&quot;)</code></pre>
 name = &quot;finalfigure-dots&quot;
 version = &quot;0.1.0a1&quot;
 requires-python = &quot;&gt;=3.12&quot;
-dependencies = [&quot;finalfigure==0.1.0&quot;]
+dependencies = [&quot;finalfigure==0.1.1&quot;]
 
 [build-system]
 requires = [&quot;hatchling&quot;]
@@ -1352,11 +1352,11 @@ from finalfigure_dots import dots</code></pre>
 </ul>
 <p>By default the numeric axis covers all layers, including both ends of a segment and any reference line. For a fixed range, use a scale such as <code>.scale(x=ff.linear(domain=[0, 5], ticks=[0, 1, 2, 3, 4, 5]))</code>. Include every value you want to show. Setting the x scale preserves any existing y scale. See <a href="#charts">Charts</a> for more on automatic scales and ordering.</p>
 <p>If you need a new calculation, prepare the columns before constructing the figure or use a built-in transform. Saved figures contain the results of your Python calculations. Opening one never runs your extension. Keep custom classes, callbacks and private finalfigure imports out of the recipe.</p>
-<p>For movable labels, give each annotation a stable ID and each point a stable key. A layer index can select the current target but makes a poor ID because it changes when layers move. Version 0.1.0 permits one directly labeled layer per figure. See <a href="#annotations">Moving labels by hand</a>.</p>
+<p>For movable labels, give each annotation a stable ID and each point a stable key. A layer index can select the current target but makes a poor ID because it changes when layers move. Version 0.1.1 permits one directly labeled layer per figure. See <a href="#annotations">Moving labels by hand</a>.</p>
 </section>
 <section id="extensions-compatibility" class="level3">
 <h3>Compatibility</h3>
-<p>These examples target finalfigure 0.1.0. The supported approach uses the documented Python functions to build a standard figure. Custom renderers, new mark classes and code that runs when a figure opens are outside this interface. Keep the exact version pin until you test another version.</p>
+<p>These examples target finalfigure 0.1.1. The supported approach uses the documented Python functions to build a standard figure. Custom renderers, new mark classes and code that runs when a figure opens are outside this interface. Keep the exact version pin until you test another version.</p>
 <p>Before widening the pin, try the same handoff with each version you plan to support. Open a previously saved figure and a freshly built one without your package. Check the resized plots against the input values. On the same system with matching dependencies, <code>copy.svg</code> and <code>scores.svg</code> should match byte for byte. Different font library versions can change the embedded fonts.</p>
 <p>For movable labels, rebuild with reordered rows and verify that a saved adjustment follows the same item. If you rename the target, check <strong>Saved adjustments</strong> in the editor. Exports skip stale adjustments without warning.</p>
 </section>

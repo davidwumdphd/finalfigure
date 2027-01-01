@@ -4,7 +4,7 @@ version = "0.1.0a1"
 description = "Paired dots and group intervals built from native finalfigure layers"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["finalfigure==0.1.0"]
+dependencies = ["finalfigure==0.1.1"]
 
 [build-system]
 requires = ["hatchling"]

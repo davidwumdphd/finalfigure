@@ -29,8 +29,8 @@ its directory. Use a new output folder in place of `plots` for each run.
 Only the author environment gets the extension.
 
 ```console
-uv run --isolated --no-project --with . --with "finalfigure[png]==0.1.0" python -I check.py author plots
-uv run --isolated --no-project --with "finalfigure[png]==0.1.0" python -I check.py reader plots
+uv run --isolated --no-project --with . --with "finalfigure[png]==0.1.1" python -I check.py author plots
+uv run --isolated --no-project --with "finalfigure[png]==0.1.1" python -I check.py reader plots
 ```
 
 To check the built package and the [extension examples](docs/extensions.md),

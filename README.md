@@ -173,7 +173,7 @@ We also learned from [Altair](https://altair-viz.github.io/), [plotnine](https:/
 
 If you use finalfigure in a paper, please cite the version you used. Citation is optional.
 
-> Wu D. *finalfigure* (version 0.1.0) [Python package]. https://github.com/davidwumdphd/finalfigure
+> Wu D. *finalfigure* (version 0.1.1) [Python package]. https://github.com/davidwumdphd/finalfigure
 
 [Citation metadata](https://github.com/davidwumdphd/finalfigure/blob/main/CITATION.cff)
 
