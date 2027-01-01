@@ -28,7 +28,15 @@ colors you set yourself stay as you set them.
 dash. Box plots, violins, sinas and fits keep their own colors in every theme; set `fill` or draw the
 layers yourself for black. The grey in `editorial` is faint on white; label a fourth group directly.
 
-Use `plot = plot.guide(axis="y", tick_length=5, tick_width=1.3)` to change just the y-axis ticks.
+Axes show tick marks by default, including next to category rows and under rotated labels.
+A theme or journal style can hide them. Your axis settings take precedence, whether
+finalfigure chooses the frame and scales or you set them yourself.
+
+Use `plot = plot.guide(axis="y", ticks=False)` to hide the marks and keep the labels.
+For category rows, this also hides the vertical axis line. Set `ticks=True` to show them again.
+On a single plot, setting a tick length or width also overrides a theme that hides ticks.
+For example, `plot = plot.guide(axis="y", tick_length=5, tick_width=1.3)` draws y-axis ticks
+5 points long and 1.3 points wide.
 
 ### Journal styles
 

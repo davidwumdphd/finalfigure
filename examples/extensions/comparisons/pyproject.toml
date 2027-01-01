@@ -1,0 +1,20 @@
+[project]
+name = "finalfigure-comparisons"
+version = "0.1.0a1"
+description = "Paired dots and group intervals built from native finalfigure layers"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["finalfigure==0.1.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/finalfigure_comparisons",
+    "/check.py",
+    "/README.md",
+    "/fixtures/paired-0.1.0a1/spec.json",
+    "/fixtures/paired-0.1.0a1/positions.json",
+]

@@ -105,6 +105,7 @@ class ResolvedTheme:
     # The color of a frame around a page and of the lines between its panels; None draws neither.
     page_lines: RGB | None = None
     y_label_first_line: bool = False
+    show_ticks: bool = True
 
     def color_for(self, sorted_orgs: tuple[str, ...]) -> dict[str, RGB]:
         """Categorical org -> RGB by position in sorted order (modular)."""

@@ -374,6 +374,8 @@ class SigBracket(Mark, tag="sig_bracket"):
     """A span between two positions, a hook at each end and a label in the middle."""
 
     hook = Float()
+    hook_unit = Enum("data", "pt", default="data")
+    offset_pt = Float(default=0.0)
     width = Float(default=1.0)
     ink = Str(default="")
     text = Label(default="")
@@ -451,8 +453,9 @@ def text(*, content: str = "", dx: float = 0.0, dy: float = 0.0,
          align: str = "center", baseline: str = "middle", fill: str = "",
          size: float = 0.0, angle: float = 0.0, weight: int = 400,
          id: str | None = None, format: str = "") -> Text:
-    """Place constant ``content`` at ``x=ff.val(...), y=ff.val(...)``, or map a
-    facet's ``text`` channel to a column and format each value with e.g. ``".2f"``.
+    """Place constant ``content`` at ``x=ff.val(...), y=ff.val(...)``. To print a column
+    beside a plot, map ``y`` and ``text``, omit ``x`` and optionally set ``format=".2f"``.
+    Facets also accept an ``x`` position for each row.
     An explicit ``id`` enables saved translation of unrotated constant labels
     in declared Cartesian frames."""
     if align not in ("left", "center", "right"):
@@ -483,15 +486,18 @@ def bar(*, baseline: float = 0.0, fill: str = "", size: float = 0.0, corner_radi
                stack={True: "total", False: ""}.get(stack, stack))
 
 
-def sig_bracket(*, hook: float, width: float = 1.0, ink: str = "",
+def sig_bracket(*, hook: float, hook_unit: str = "data", offset_pt: float = 0.0,
+                width: float = 1.0, ink: str = "",
                 text: str = "", text_size: float = 0.0, text_dx: float = 0.0,
                 text_dy: float = 0.0, text_fill: str = "",
                 text_weight: int = 400) -> SigBracket:
     """A significance bracket. For a vertical one give ``x=ff.val(position)`` and its ends
     as ``y`` and ``y2``; for a horizontal one ``y``, ``x`` and ``x2``. An end is a number or
-    the name of a band. ``hook`` is how far the ends turn back toward the data, in data
-    units. ``text`` is centered on the bracket, moved by ``text_dx`` and ``text_dy`` points."""
-    return SigBracket(hook=hook, width=width, ink=ink, text=text, text_size=text_size,
+    the name of a band. ``offset_pt`` shifts the bracket right (vertical) or up (horizontal)
+    in points. ``hook`` uses data units by default. Set ``hook_unit="pt"`` for fixed lengths
+    pointing left or down. ``text_dx`` and ``text_dy`` move the midpoint label in points."""
+    return SigBracket(hook=hook, hook_unit=hook_unit, offset_pt=offset_pt,
+                      width=width, ink=ink, text=text, text_size=text_size,
                       text_dx=text_dx, text_dy=text_dy, text_fill=text_fill, text_weight=text_weight)
 
 

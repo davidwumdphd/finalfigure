@@ -745,8 +745,9 @@ def _cartesian_sig_bracket(layer: ResolvedLayer, table: Table, plot: Plot) -> Gr
                 Group(role="mark", id=key, items=((Pos(0.0, 0.0), path),)))
 
     if layer.y2_const is not None:                      # vertical span
-        x = plot.x(layer.x_const)
-        xh = plot.x(layer.x_const - layer.hook)  # type: ignore[operator]
+        x = plot.x(layer.x_const) + layer.offset_pt
+        xh = (x - layer.hook if layer.hook_unit == "pt" else
+              plot.x(layer.x_const - layer.hook) + layer.offset_pt)  # type: ignore[operator]
         ya, yb = plot.y(layer.y_const), plot.y(layer.y2_const)
         y_top, y_bot = min(ya, yb), max(ya, yb)
         items = [
@@ -757,8 +758,9 @@ def _cartesian_sig_bracket(layer: ResolvedLayer, table: Table, plot: Plot) -> Gr
         mid = (x, (ya + yb) / 2.0)
         align = "left"
     else:                                               # horizontal span
-        y = plot.y(layer.y_const)
-        yh = plot.y(layer.y_const - layer.hook)  # type: ignore[operator]
+        y = plot.y(layer.y_const) - layer.offset_pt
+        yh = (y + layer.hook if layer.hook_unit == "pt" else
+              plot.y(layer.y_const - layer.hook) - layer.offset_pt)  # type: ignore[operator]
         xa, xb = plot.x(layer.x_const), plot.x(layer.x2_const)
         x_left, x_right = min(xa, xb), max(xa, xb)
         items = [

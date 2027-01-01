@@ -18,6 +18,8 @@ every time.
   with the figure.
 - **Files:** PDF and SVG with editable text, plus PNG and self-contained HTML.
 - **Checks:** a figure whose text runs off the page raises an error instead of being cut.
+- **Extensions** let you share a custom plot as a Python package. Collaborators can
+  resize and export the saved figure with finalfigure alone.
 
 It is an early release: function names and saved files may still change.
 
@@ -138,6 +140,7 @@ it changed.
 - [Moving labels](https://github.com/davidwumdphd/finalfigure/blob/main/docs/annotations.md): saved adjustments
 - [Export](https://github.com/davidwumdphd/finalfigure/blob/main/docs/export.md): file types, printed size and page checks
 - [Comparing and assembling](https://github.com/davidwumdphd/finalfigure/blob/main/docs/review-pages.md): the two read-only pages
+- [Extensions](https://github.com/davidwumdphd/finalfigure/blob/main/docs/extensions.md) with examples for [forest plots](https://github.com/davidwumdphd/finalfigure/tree/main/examples/extensions/forest) and [paired comparisons](https://github.com/davidwumdphd/finalfigure/tree/main/examples/extensions/comparisons)
 - [How it works](https://github.com/davidwumdphd/finalfigure/blob/main/docs/how-it-works.md): design and guarantees
 
 ## When to use something else

@@ -1,0 +1,137 @@
+{
+  "annotation_overrides": "positions.json",
+  "annotations": [
+    {
+      "from_layer": 2.0,
+      "id": "paired.after.93da59f6d3affdeb",
+      "kind": "direct_label",
+      "text": {
+        "field": "tag"
+      }
+    }
+  ],
+  "data": {
+    "columns": {
+      "after": [
+        42,
+        47,
+        23,
+        38,
+        56
+      ],
+      "before": [
+        15,
+        26,
+        33,
+        21,
+        48
+      ],
+      "model": [
+        "Atlas",
+        "Birch",
+        "Cobalt",
+        "Delta",
+        "Ember"
+      ],
+      "tag": [
+        "",
+        "",
+        "C",
+        "",
+        ""
+      ]
+    },
+    "dtypes": {
+      "after": "i64",
+      "before": "i64",
+      "model": "str",
+      "tag": "str"
+    },
+    "kind": "inline"
+  },
+  "guides": [
+    {
+      "channel": "x",
+      "kind": "axis",
+      "title": "Score"
+    },
+    {
+      "channel": "y",
+      "kind": "axis",
+      "title": ""
+    }
+  ],
+  "id": "changes",
+  "layers": [
+    {
+      "channels": {
+        "x": {
+          "field": "before"
+        },
+        "x2": {
+          "field": "after"
+        },
+        "y": {
+          "field": "model"
+        }
+      },
+      "key": "model",
+      "mark": {
+        "ink": "#8d99ab",
+        "kind": "segment",
+        "width": 1.6
+      }
+    },
+    {
+      "channels": {
+        "x": {
+          "field": "before"
+        },
+        "y": {
+          "field": "model"
+        }
+      },
+      "key": "model",
+      "mark": {
+        "fill": "#265fa6",
+        "kind": "point",
+        "r": 4.0
+      }
+    },
+    {
+      "channels": {
+        "x": {
+          "field": "after"
+        },
+        "y": {
+          "field": "model"
+        }
+      },
+      "key": "model",
+      "mark": {
+        "fill": "#c7501d",
+        "kind": "point",
+        "r": 4.0
+      }
+    }
+  ],
+  "scales": {
+    "y": {
+      "kind": "band",
+      "levels": [
+        "Atlas",
+        "Birch",
+        "Cobalt",
+        "Delta",
+        "Ember"
+      ]
+    }
+  },
+  "size": {
+    "h": 2.3,
+    "unit": "in",
+    "w": 3.25
+  },
+  "theme_ref": "house",
+  "version": 2
+}

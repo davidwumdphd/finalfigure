@@ -26,6 +26,15 @@ BOX = {"x": "low", "x2": "high", "y": "low", "y2": "high"}
 MEANS = ff.Figure(XY).add(ff.bar(), ff.aggregate("g", ["y"], ["mean"]), x="mean_y", y="g")
 
 
+def test_value_columns_respect_row_keys_and_the_declared_range() -> None:
+    plot = (ff.Figure(XY).add(ff.point(), key="c", x="x", y="y")
+            .frame(left=45, right=65, top=24, bottom=34))
+    with pytest.raises(ResolveError, match="no column 'missing'"):
+        plot.add(ff.text(), key="missing", y="y", text="g").resolve()
+    with pytest.raises(ResolveError, match="outside the declared y range"):
+        plot.scale(y=ff.linear(domain=[2.1, 5])).add(ff.text(), y="y", text="g").resolve()
+
+
 def _plot(mark: object = None, data: dict[str, list[object]] | None = None, **channels: object) -> ff.FigureBuilder:
     return ff.Figure(XY | (data or {})).add(mark or ff.point(), **{
         name: field for name, field in ({"x": "x", "y": "y"} | channels).items() if field is not None})

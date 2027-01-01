@@ -136,6 +136,8 @@ class ResolvedLayer:
     x2_const: float | str | None = None
     y2_const: float | str | None = None
     hook: float = 0.0
+    hook_unit: str = "data"
+    offset_pt: float = 0.0
     text_content: str = ""
     text_field: str | None = None
     text_format: str = ""
@@ -171,6 +173,10 @@ class ResolvedLayer:
 
     def rows(self, shared: Table) -> Table:
         return shared if self.table is None else self.table
+
+    @property
+    def physical_bracket(self) -> bool:
+        return self.mark_kind == "sig_bracket" and (self.offset_pt != 0 or self.hook_unit == "pt")
 
 
 @dataclass(frozen=True)
@@ -217,7 +223,8 @@ def _p2t_layer_tables(fig: Figure, base: Table) -> tuple[Table | None, ...]:
     for index, lyr in enumerate(fig.layers):
         transforms = tuple(lyr.transforms)
         if not transforms:
-            own_key = lyr.key is not None and not isinstance(lyr.mark, (Rule, Text, SigBracket, Area))
+            row_text = isinstance(lyr.mark, Text) and "text" in lyr.channels and not isinstance(fig.layout, FacetGrid)
+            own_key = lyr.key is not None and (row_text or not isinstance(lyr.mark, (Rule, Text, SigBracket, Area)))
             keyed = with_keys(base, lyr.key) if own_key else None
             tables.append(keyed if keyed is not None and keyed.keys != base.keys else None)
             continue
@@ -343,7 +350,7 @@ def _resolve_one_layer(fig: Figure, table: Table,
     if isinstance(mark, Rule):
         return _rule_layer(mark, channels, key)
     if isinstance(mark, Text):
-        return _text_layer(mark, channels, isinstance(fig.layout, FacetGrid))
+        return _text_layer(mark, channels, isinstance(fig.layout, FacetGrid), layer_table)
     if isinstance(mark, SigBracket):
         return _bracket_layer(mark, channels, key)
 
@@ -438,14 +445,14 @@ def _rule_layer(mark: Rule, channels: dict, key: str | None) -> ResolvedLayer:
     )
 
 
-def _text_layer(mark: Text, channels: dict, faceted: bool) -> ResolvedLayer:
-    """Fixed text at one place, or with a ``text`` column one text per row of a facet."""
+def _text_layer(mark: Text, channels: dict, faceted: bool, table: Table | None) -> ResolvedLayer:
+    """Fixed text at one place, or a label per row."""
     x, y = channels.get("x"), channels.get("y")
     if "text" in channels:
-        if not faceted or not isinstance(y, Field):
-            raise ValueError(
-                "a text column needs .facet() and a y column; in a single plot, add one layer for each "
-                "label, as in .add(ff.text(content='12'), x=ff.val(...), y=ff.val(...))")
+        if not isinstance(y, Field):
+            raise ValueError("a text column needs a y column")
+        if not faceted and x is not None:
+            raise ValueError("omit x for a value column beside a single plot, or use .facet() for row text at x")
         if mark.content or mark.id or mark.angle:
             raise ValueError("row text cannot have content, an id or an angle")
         if mark.format and not re.fullmatch(r"(?:\.[0-9]{1,2})?[efg%]", mark.format):
@@ -463,7 +470,7 @@ def _text_layer(mark: Text, channels: dict, faceted: bool) -> ResolvedLayer:
     }
     names = {f"{name}_field": _field_name(channels[name]) for name in ("text", "color") if name in channels}
     return ResolvedLayer(
-        "text", **places, **names, text_format=mark.format, text_content=mark.content,
+        "text", **places, **names, table=table, text_format=mark.format, text_content=mark.content,
         dx=mark.dx, dy=mark.dy, align=mark.align, fill=mark.fill,
         text_size=mark.size, text_weight=mark.weight, text_angle=mark.angle,
     )
@@ -485,7 +492,8 @@ def _bracket_layer(mark: SigBracket, channels: dict, key: str | None) -> Resolve
                          f"have a length; got {at}={channels[at].v!r}")
     return ResolvedLayer(
         "sig_bracket", **{f"{name}_const": _constant(value) for name, value in channels.items()},
-        hook=mark.hook, width=mark.width, color=mark.ink, mark_key=key,
+        hook=mark.hook, hook_unit=mark.hook_unit, offset_pt=mark.offset_pt,
+        width=mark.width, color=mark.ink, mark_key=key,
         text_content=mark.text, text_size=mark.text_size, text_weight=mark.text_weight,
         dx=mark.text_dx, dy=mark.text_dy, fill=mark.text_fill,
     )

@@ -404,9 +404,20 @@ error_bars.savefig("error-bars.svg")
 
 ### Values and brackets
 
-`ff.text()` draws one label, so add one for each value. Its letters stand on the `y` you give,
-moved by `dx` and `dy` in points. In `ff.sig_bracket()`, `hook` is the length of the ends in
-the units of the axis.
+`ff.text(content=...)` draws one label. Its letters stand on the `y` you give,
+moved by `dx` and `dy` in points. To print a column of values beside a plot, map
+`text` and `y` as in [Estimates and intervals](#estimates-and-intervals).
+
+In `ff.sig_bracket()`, `hook` sets the length of the ends in axis units by default.
+Use `ff.sig_bracket(hook=5, hook_unit="pt", offset_pt=12)` to keep the ends 5 points
+long when the plot resizes. This moves a vertical bracket 12 points right of its
+`x` position or a horizontal bracket 12 points above its `y` position. Use a negative
+offset to move the other way. The ends stay aligned with the rows or columns you name.
+
+Automatic layout leaves room for brackets above and to the right of the plot.
+Leave room yourself on the left or below, or on all sides if you set `.frame()`.
+With `hook_unit="pt"` or a nonzero `offset_pt`, finalfigure reports which label a
+bracket crosses. Adjust `offset_pt`, shorten the hooks or move the label.
 
 ```python
 import finalfigure as ff
@@ -457,10 +468,17 @@ over_time = (
     .add(ff.line(ink="#2563eb"), x="week", y="estimate")
     .add(ff.point(fill="#2563eb"), x="week", y="estimate")
 )
+with_values = forest.add(ff.text(format=".2f", align="right"), y="outcome", text="estimate")
 forest.savefig("intervals.svg")
 ```
 
 ![Three estimates with horizontal intervals and a dashed line at zero](../site/img/charts/intervals.svg)
+
+Use `with_values.savefig("values.svg")` to print an estimate beside each interval.
+Map the same `y` column and omit `x`.
+Each additional text layer without `x` gets a column to the right of the previous one.
+The widest formatted value sets the column width. If you set the frame yourself,
+leave room in the right margin for the columns and any legend.
 
 ## Distributions and fits
 

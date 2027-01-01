@@ -3,6 +3,7 @@ titlePadding, labelFontSize and labelFlush). Each defaults to the theme's behavi
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,7 @@ from finalfigure.spec import nodes
 from finalfigure.spec.validate import SpecValueError
 from finalfigure.text import measure_pt
 from finalfigure.fonts import inter_static
+from finalfigure.theme import ResolvedTheme, theme_house
 
 
 def _figure(**y_guide: object) -> ff.Figure:
@@ -123,9 +125,9 @@ def test_a_layout_that_ignores_axis_options_fails_rather_than_drops_them() -> No
         _reject_unread_guide_options(fig.spec())
 
 
-def _strokes(fig: ff.Figure, axis: str) -> list[tuple[float, float]]:
+def _strokes(fig: ff.Figure, axis: str, theme: ResolvedTheme | None = None) -> list[tuple[float, float]]:
     """Each axis line's length and thickness: the spine first, then its ticks."""
-    group = next(item for _, item in resolve(fig.spec(), root=Path(".")).root.items
+    group = next(item for _, item in resolve(fig.spec(), root=Path("."), theme=theme).root.items
                  if isinstance(item, Group) and item.id.startswith(f"axis-{axis}"))
     lines = [item for _, item in group.items if isinstance(item, Shape)]
     return [(abs(p.points[2] - p.points[0]) + abs(p.points[3] - p.points[1]), p.stroke.width)
@@ -143,6 +145,46 @@ def test_tick_length_and_width_change_one_axis_and_not_its_line(axis: str) -> No
     assert spine == _strokes(plain, axis)[0]
     assert ticks and all(tick == pytest.approx((9.0, 2.5)) for tick in ticks)
     assert _strokes(fig, other) == _strokes(plain, other)
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+def test_category_ticks_do_not_depend_on_inference_on_the_other_axis(axis: str) -> None:
+    other = "y" if axis == "x" else "x"
+    plot = (ff.Figure({"row": ["A", "B"], "value": [0.3, 0.6]})
+            .add(ff.point(), **{axis: "row", other: "value"})
+            .scale(**{axis: ff.band(["A", "B"])})
+            .frame(left=50, right=20, top=20, bottom=40))
+    if axis == "x":
+        plot = plot.guide(axis="x", label_angle=-45)
+    for labels in (None, ["0", "1"]):
+        scale = ff.linear(domain=[0, 1], ticks=[0, 1], tick_labels=labels)
+        fig = plot.scale(**{other: scale})
+        assert len(_strokes(fig, axis)) == 3
+        hidden = fig.guide(axis=axis, ticks=False)
+        assert len(_strokes(hidden, axis)) == (1 if axis == "x" else 0)
+
+
+def test_axis_settings_override_a_theme_that_hides_ticks() -> None:
+    theme = replace(theme_house(), show_ticks=False)
+    plot = (ff.Figure({"row": ["A", "B"], "value": [0.3, 0.6]})
+            .add(ff.point(), x="value", y="row")
+            .scale(x=ff.linear(domain=[0, 1], ticks=[0, 1], tick_labels=["0", "1"]), y=ff.band(["A", "B"]))
+            .frame(left=50, right=20, top=20, bottom=40))
+    assert not _strokes(plot, "y", theme)
+    assert len(_strokes(plot.guide(axis="y", ticks=True), "y", theme)) == 3
+    sized = plot.guide(axis="y", tick_length=5, tick_width=1.3)
+    assert _strokes(sized, "y", theme)[1:] == [(5, 1.3), (5, 1.3)]
+    assert len(_strokes(sized, "x", theme)) == 1
+
+
+def test_shared_facet_axes_follow_the_same_tick_settings() -> None:
+    data = {"id": list("abcd"), "panel": ["P", "P", "Q", "Q"], "row": ["A", "B"] * 2, "v": [1, 2, 3, 4]}
+    plot = ff.Figure(data).add(ff.point(), key="id", x="v", y="row").facet("panel", cols=2)
+    theme = replace(theme_house(), show_ticks=False)
+    assert not _strokes(plot.guide(axis="y", ticks=False), "y")
+    shown = plot.guide(axis="y", ticks=True)
+    assert len(_strokes(shown, "y", theme)) == 3
+    assert len(_strokes(shown, "x", theme)) == 1
 
 
 def test_tick_options_survive_a_saved_spec_and_reject_what_cannot_draw() -> None:

@@ -33,9 +33,11 @@ from finalfigure.resolve.cartesian._infer import (
     infer_frame,
     legend_row,
     mark_pad,
+    position_columns,
+    row_text_width,
     x_label_reach,
 )
-from finalfigure.resolve.cartesian._chrome import _legend_suppressed
+from finalfigure.resolve.cartesian._chrome import _legend_suppressed, _tick_theme
 from finalfigure.resolve.cartesian._marks import Drawn, Plot, _group_indices, _rect_path
 from finalfigure.resolve.cartesian._resolve import _legend, draw_marks
 from finalfigure.resolve.cartesian._scales import axis_number, check_scale, position_scale, runs_backward
@@ -176,9 +178,6 @@ def _check_facet(fig: Figure, ir1: ResolvedFigure, table: Table, layout: FacetGr
                 raise ValueError("facet text requires text and y fields with optional x and color")
             if layer.x_const is not None and (isinstance(layer.x_const, str) or not math.isfinite(layer.x_const)):
                 raise ValueError(f"facet text x must be a finite number, got {layer.x_const!r}")
-            if layer.text_format and table.column(layer.text_field, printed=True).dtype == "str":
-                raise ValueError(f"facet text format {layer.text_format!r} needs numbers, "
-                                 f"but column {layer.text_field!r} holds text")
         elif layer.mark_kind not in ("point", "line", "segment"):
             raise ValueError("automatic facets support Point, Line, Segment and row Text layers")
         elif unsupported := sorted(channels - {"x", "y", "x2", "y2", "color"}):
@@ -206,8 +205,8 @@ def _check_facet(fig: Figure, ir1: ResolvedFigure, table: Table, layout: FacetGr
         if guide.kind == "axis":
             if guide.channel not in ("x", "y"):
                 raise ValueError("automatic facet axis guides must target x or y")
-            if guide.ticks is False or guide.label_angle:
-                raise ValueError("automatic facet does not support suppressed ticks or rotated axis labels")
+            if guide.label_angle:
+                raise ValueError("automatic facet does not support rotated axis labels")
         elif guide.channel not in ("color", "none"):
             raise ValueError("automatic facet legend guides must target color or none")
         elif guide.orient.endswith("-grid") or guide.values is not None:
@@ -276,34 +275,25 @@ def _facet_inputs(
     fig: Figure, ir1: ResolvedFigure, table: Table, faces: FaceSet, positions: dict[str, float],
     scales: dict[str, object], size: tuple[float, float],
 ) -> tuple[ResolvedFigure, _Insets, dict[str, list[Extreme]]]:
-    # Use one width for each value column across every panel, including sparse ones.
-    margin = max(6., ir1.theme.label_size_pt * 0.7)
-    right = margin
-    layers = []
+    ir1, margin, right = position_columns(ir1, table, faces, faceted=True)
     fields: dict[str, dict[str, float]] = {"x": {}, "y": {}}
     extremes: dict[str, list[Extreme]] = {"x": [], "y": []}
     for layer in ir1.layers:
         if layer.text_field:
-            font = faces.at(layer.text_weight)
             font_size = layer.text_size or ir1.theme.label_size_pt
-            width = max(measure_pt(font, format(value, layer.text_format), font_size)
-                        for value in table.column(layer.text_field, printed=True).values)
-            align = guides.align_dx(layer.align, width)
-            left = align + layer.dx
-            x_pad = max(abs(left), abs(left + width))
             y_pad = font_size / 2 + abs(layer.dy)
+            x_pad = 0.0
+            if layer.x_const is not None or layer.x_field is not None:
+                width = row_text_width(layer, table, faces, font_size)
+                left = guides.align_dx(layer.align, width) + layer.dx
+                x_pad = max(abs(left), abs(left + width))
             if layer.x_const is not None:
                 extremes["x"].append(Extreme(axis_number(fig.scales.get("x"), layer.x_const), x_pad))
-            elif layer.x_field is None:
-                offset = right + 3.0 + layer.dx
-                layer = replace(layer, dx=offset - align)
-                right = offset + width + margin
         else:
             if layer.mark_kind == "line" and positions:
                 raise ValueError("facet Line requires a numeric y axis")
             x_pad = mark_pad(layer, table, ir1, scales, *size, table.column(fig.layout.facet_field).values)
             y_pad = x_pad
-        layers.append(layer)
         for channel, pad, names in (("x", x_pad, (layer.x_field, layer.x2_field)),
                                     ("y", y_pad, (layer.y_field, layer.y2_field))):
             for field in names:
@@ -325,7 +315,7 @@ def _facet_inputs(
     inset = _Insets()
     if _has_strips(fig.layout, fig, ir1.theme):
         inset = _Insets(margin, right, _STRIP_EM * ir1.theme.label_size_pt)
-    return replace(ir1, layers=tuple(layers)), inset, extremes
+    return ir1, inset, extremes
 
 
 def _plan_layer_grid(
@@ -406,7 +396,9 @@ def _resolve_auto_facet(
             def y_scale(value: object, scale: Callable[[object], float] = y_scale) -> float:
                 return scale(positions[str(value)])
         for layer in ir1.layers:
-            check_positions(layer, source, ir1.color, clip, x_scale, y_scale)
+            # Saved facets can shift a label into the panel from an anchor outside the scale.
+            if layer.mark_kind != "text":
+                check_positions(layer, source, ir1.color, clip, x_scale, y_scale)
         plot = Plot(ir1, clip, x_scale, y_scale, faces, symbols, backward=runs_backward(x_spec))
         groups = draw_marks(source, plot)
         check_hidden(ir1.layers, groups, plot.drawn, symbols, faces)
@@ -422,7 +414,7 @@ def _resolve_auto_facet(
             Document(ir1.width_pt, ir1.height_pt, alone, symbols=tuple(symbols.values())),
             check_x=not declared_x, check_y=not declared_y, context=f"facet panel {panel.value!r}")
         drawn += items
-    chrome = _facet_chrome(figure, panels, union, ir1, table, faces, inset, marks)
+    chrome = _facet_chrome(figure, panels, union, ir1, table, faces, inset, marks, category_rows=bool(positions))
     check_text([*(group for _, group in chrome), *text], faces)
 
     # compare.plot_rect uses the first panel clip as the plot area.
@@ -434,7 +426,7 @@ def _resolve_auto_facet(
 
 def _facet_chrome(
     fig: Figure, panels: list[_Panel], u: Rect, ir1: ResolvedFigure, table: Table, faces: FaceSet, inset: _Insets,
-    marks: Sequence[Sequence[Drawn]],
+    marks: Sequence[Sequence[Drawn]], *, category_rows: bool,
 ) -> tuple[tuple[Pos, Item], ...]:
     """Shared facet chrome: per-panel gridlines, shared EDGE axes (x under the
     bottom-row panels, y left of the left-col panels), per-panel facet headers
@@ -447,6 +439,8 @@ def _facet_chrome(
     strip, box_color = _strip_and_box(fig.layout, th)
     if box_color:
         th = replace(th, axis_width_pt=_BOX_WIDTH, axis_gray=box_color)
+    x_theme = _tick_theme(fig, th, "x")
+    y_theme = _tick_theme(fig, th, "y")
 
     def boxes(name: str, panel: _Panel, inside: RGB | None, above: RGB | None, stroke: Stroke | None) -> None:
         c = panel.clip
@@ -486,7 +480,7 @@ def _facet_chrome(
 
     if inset.strip and y_title:
         side = replace(u, x=u.x - inset.left)
-        _, widest = guides._left_labels(side, zip(placed[0][2], y_spec.tick_labels), inter, th)
+        _, widest = guides._left_labels(side, zip(placed[0][2], y_spec.tick_labels), inter, y_theme)
         title = guides._left_title(side, y_title, guides._left_title_x(side, th, widest), inter, th)
         items.append((Pos(0.0, 0.0), Group("axis", "facet-y-title", (title,))))
         y_title = ""
@@ -496,13 +490,13 @@ def _facet_chrome(
     for panel, xs, ys, minor in placed:
         if panel.bottom:
             items.append((Pos(0.0, 0.0), guides.bottom_axis(
-                panel.clip, zip(xs, x_spec.tick_labels), inter, th, x_title or None,
+                panel.clip, zip(xs, x_spec.tick_labels), inter, x_theme, x_title or None,
                 axis_id=f"axis-x/{panel.value}", minor_positions=minor[0], label_role="label", title_role="title")))
         if panel.left:
             clip = replace(panel.clip, x=panel.clip.x - inset.left)
             items.append((Pos(0.0, 0.0), guides.left_axis(
-                clip, zip(ys, y_spec.tick_labels), inter, th, y_title,
-                suffix=f"/{panel.value}", minor_positions=minor[1])))
+                clip, zip(ys, y_spec.tick_labels), inter, y_theme, y_title,
+                suffix=f"/{panel.value}", category_rows=category_rows, minor_positions=minor[1])))
 
     header_size, weight = th.label_size_pt, _header_weight(fig.layout, th, faces)
     header_face = faces.at(weight)

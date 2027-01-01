@@ -45,6 +45,7 @@
 <a href="#annotations">Moving labels</a>
 <a href="#export">Export</a>
 <a href="#review-pages">Comparing and assembling</a>
+<a href="#extensions">Extensions</a>
 <a href="#how-it-works">How it works</a>
 <a href="#STYLE">Figure style</a>
         </nav>
@@ -392,7 +393,9 @@ error_bars.savefig(&quot;error-bars.svg&quot;)</code></pre>
 <section id="charts-values-and-brackets" class="level4">
 <h4>Values and brackets</h4>
 <nav class="reference-links" aria-label="API reference">API <a href="api.html#sig_bracket">sig_bracket</a> <a href="api.html#text">text</a></nav>
-<p><code>ff.text()</code> draws one label, so add one for each value. Its letters stand on the <code>y</code> you give, moved by <code>dx</code> and <code>dy</code> in points. In <code>ff.sig_bracket()</code>, <code>hook</code> is the length of the ends in the units of the axis.</p>
+<p><code>ff.text(content=...)</code> draws one label. Its letters stand on the <code>y</code> you give, moved by <code>dx</code> and <code>dy</code> in points. To print a column of values beside a plot, map <code>text</code> and <code>y</code> as in <a href="#charts-estimates-and-intervals">Estimates and intervals</a>.</p>
+<p>In <code>ff.sig_bracket()</code>, <code>hook</code> sets the length of the ends in axis units by default. Use <code>ff.sig_bracket(hook=5, hook_unit="pt", offset_pt=12)</code> to keep the ends 5 points long when the plot resizes. This moves a vertical bracket 12 points right of its <code>x</code> position or a horizontal bracket 12 points above its <code>y</code> position. Use a negative offset to move the other way. The ends stay aligned with the rows or columns you name.</p>
+<p>Automatic layout leaves room for brackets above and to the right of the plot. Leave room yourself on the left or below, or on all sides if you set <code>.frame()</code>. With <code>hook_unit="pt"</code> or a nonzero <code>offset_pt</code>, finalfigure reports which label a bracket crosses. Adjust <code>offset_pt</code>, shorten the hooks or move the label.</p>
 <pre class="python"><code>import finalfigure as ff
 
 values = {&quot;arm&quot;: [&quot;Placebo&quot;, &quot;Drug&quot;], &quot;responders&quot;: [31, 62]}
@@ -436,8 +439,10 @@ over_time = (
     .add(ff.line(ink=&quot;#2563eb&quot;), x=&quot;week&quot;, y=&quot;estimate&quot;)
     .add(ff.point(fill=&quot;#2563eb&quot;), x=&quot;week&quot;, y=&quot;estimate&quot;)
 )
+with_values = forest.add(ff.text(format=&quot;.2f&quot;, align=&quot;right&quot;), y=&quot;outcome&quot;, text=&quot;estimate&quot;)
 forest.savefig(&quot;intervals.svg&quot;)</code></pre>
 <p><img src="img/charts/intervals.svg" alt="Three estimates with horizontal intervals and a dashed line at zero" /></p>
+<p>Use <code>with_values.savefig("values.svg")</code> to print an estimate beside each interval. Map the same <code>y</code> column and omit <code>x</code>. Each additional text layer without <code>x</code> gets a column to the right of the previous one. The widest formatted value sets the column width. If you set the frame yourself, leave room in the right margin for the columns and any legend.</p>
 </section>
 <section id="charts-distributions-and-fits" class="level3">
 <h3>Distributions and fits</h3>
@@ -887,7 +892,8 @@ ff.check(plate, type_sizes=[7, 8, 14], overlaps=True, trimmed=True)</code></pre>
 </table></div>
 <p>Choose one with <code>plot = plot.theme("publication")</code>. A saved figure keeps the theme it names. Marks and colors you set yourself stay as you set them.</p>
 <p><code>monochrome</code> has one color, so give each group its own layer with its own point shape or line dash. Box plots, violins, sinas and fits keep their own colors in every theme; set <code>fill</code> or draw the layers yourself for black. The grey in <code>editorial</code> is faint on white; label a fourth group directly.</p>
-<p>Use <code>plot = plot.guide(axis="y", tick_length=5, tick_width=1.3)</code> to change just the y-axis ticks.</p>
+<p>Axes show tick marks by default, including next to category rows and under rotated labels. A theme or journal style can hide them. Your axis settings take precedence, whether finalfigure chooses the frame and scales or you set them yourself.</p>
+<p>Use <code>plot = plot.guide(axis="y", ticks=False)</code> to hide the marks and keep the labels. For category rows, this also hides the vertical axis line. Set <code>ticks=True</code> to show them again. On a single plot, setting a tick length or width also overrides a theme that hides ticks. For example, <code>plot = plot.guide(axis="y", tick_length=5, tick_width=1.3)</code> draws y-axis ticks 5 points long and 1.3 points wide.</p>
 <section id="styling-journal-styles" class="level4">
 <h4>Journal styles</h4>
 <p><code>nature</code> follows the sizes Nature asks for, and <code>science</code> those of Science Advances. On a page, they also letter the panels:</p>
@@ -1268,6 +1274,91 @@ Changes from baseline. See Fig. 1a for the counts.
 <p>The drawing itself gets panel letters from its page theme. Draw it again with <code>.theme("science")</code> or <code>.theme("nature")</code> to match the captions. See <a href="#styling-journal-styles">Journal styles</a>.</p>
 <p><code>--host</code>, <code>--port</code> and the read-only rules are the same as for <code>finalfigure compare</code>. With <code>--host</code>, others on your network can also download the PDF and PNG files that share an SVG's name, and the page shows them the folder's path.</p>
 </section>
+</section>
+</section>
+
+<section id="extensions" class="level2">
+<h2>Writing a Python extension</h2>
+<p>Start with a Python function in your script or notebook. It adds layers to a figure and returns the result. Packaging is optional. It lets colleagues import the function to plot their own data.</p>
+<section id="extensions-a-dot-plot" class="level3">
+<h3>A dot plot</h3>
+<p>With finalfigure installed, define a function that draws one dot per category. Each category must identify one row.</p>
+<pre class="python"><code>import finalfigure as ff
+
+
+def dots(plot: ff.FigureBuilder, *, category: str, value: str) -&gt; ff.FigureBuilder:
+    return plot.add(ff.point(fill=&quot;#265fa6&quot;), key=category, x=value, y=category)</code></pre>
+<p><code>plot.add()</code> returns a new figure builder. Return it so the caller can set the order, titles and size. Run this next in the same script or notebook to put B first and save a figure measuring 3.25 by 2 inches.</p>
+<pre class="python"><code>data = {&quot;name&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], &quot;score&quot;: [2, 4, 3]}
+plot = (
+    dots(ff.Figure(data, id=&quot;scores&quot;), category=&quot;name&quot;, value=&quot;score&quot;)
+    .scale(y=ff.band([&quot;B&quot;, &quot;A&quot;, &quot;C&quot;]))
+    .guide(axis=&quot;x&quot;, title=&quot;Score&quot;)
+    .guide(axis=&quot;y&quot;, title=&quot;&quot;)
+    .size(3.25, 2)
+)
+plot.save(&quot;figures&quot;)
+plot.savefig(&quot;scores.svg&quot;)</code></pre>
+</section>
+<section id="extensions-sharing-a-saved-figure" class="level3">
+<h3>Sharing a saved figure</h3>
+<p>Only the author needs <code>dots</code>. Send the whole <code>figures/scores</code> folder, including any resources and saved label positions. A colleague with the same version of finalfigure can run this from the parent of <code>figures</code>.</p>
+<pre class="python"><code>import finalfigure as ff
+
+saved = ff.Figure.load(&quot;figures/scores/spec.json&quot;)
+saved.savefig(&quot;copy.svg&quot;)
+wide = saved.size(5.75, 2)
+ff.check(wide.resolve(), overlaps=True, trimmed=True)
+wide.savefig(&quot;wide.pdf&quot;)</code></pre>
+<p>With these options, <code>ff.check</code> raises an error if text overlaps other text or if marks are cut off. Marks can overlap each other.</p>
+</section>
+<section id="extensions-example-packages" class="level3">
+<h3>Example packages</h3>
+<ul>
+<li><a href="https://github.com/davidwumdphd/finalfigure/tree/main/examples/extensions/forest">Forest plots</a> draw estimates and intervals you supply, with an optional reference line.</li>
+<li><a href="https://github.com/davidwumdphd/finalfigure/tree/main/examples/extensions/comparisons">Comparisons</a> connect paired measurements or summarize a group. The paired plot also keeps manual label adjustments when rows change order.</li>
+</ul>
+<p>To try both, activate a fresh Python 3.12 or 3.13 environment. From the root of the <a href="https://github.com/davidwumdphd/finalfigure">source repository</a>, install the example folders with <a href="https://docs.astral.sh/uv/">uv</a>. Then run the Python examples in either README.</p>
+<pre class="console"><code>uv pip install ./examples/extensions/forest ./examples/extensions/comparisons</code></pre>
+</section>
+<section id="extensions-packaging" class="level3">
+<h3>Packaging</h3>
+<p>If others want to import <code>dots</code>, create a package directory. Copy the import and function from <a href="#extensions-a-dot-plot">A dot plot</a> into <code>src/finalfigure_dots/__init__.py</code>. Beside <code>src/</code>, create <code>pyproject.toml</code>.</p>
+<pre class="toml"><code>[project]
+name = &quot;finalfigure-dots&quot;
+version = &quot;0.1.0a1&quot;
+requires-python = &quot;&gt;=3.12&quot;
+dependencies = [&quot;finalfigure==0.1.0&quot;]
+
+[build-system]
+requires = [&quot;hatchling&quot;]
+build-backend = &quot;hatchling.build&quot;</code></pre>
+<p>From the directory containing <code>pyproject.toml</code>, build the wheel and install it in an active virtual environment. Share the wheel in <code>dist/</code> with other authors.</p>
+<pre class="console"><code>uv build --wheel
+uv pip install dist/finalfigure_dots-0.1.0a1-py3-none-any.whl</code></pre>
+<p>In a new script, replace the function definition with these imports, then run the same plotting code starting at <code>data =</code>.</p>
+<pre class="python"><code>import finalfigure as ff
+from finalfigure_dots import dots</code></pre>
+</section>
+<section id="extensions-layers" class="level3">
+<h3>Layers</h3>
+<p>Use the top-level <code>finalfigure</code> interface. Pass a dictionary of columns, a list of row dictionaries or a pandas DataFrame. Drop or fill missing values in the columns you plot. Start with <code>ff.Figure(data, id=...)</code> without default mappings. A mapping such as <code>color="group"</code> on the figure applies to every layer, including summaries that might lack that column.</p>
+<ul>
+<li><code>plot.add(mark, key="id", x="time", y="score")</code> maps column names to a mark. Choose a key column with a unique, stable value per row. Layers can reuse the same key column. All layers share the figure's data. Add layers in drawing order, background first.</li>
+<li><code>ff.point(r=3, fill="#265fa6")</code> draws a point per row. Radii, line widths and cap lengths are in points.</li>
+<li><code>ff.segment(width=1.5, ink="#64748b", cap=5)</code> connects two values per row. Map <code>x</code>, <code>x2</code> and <code>y</code> for horizontal segments or <code>x</code>, <code>y</code> and <code>y2</code> for vertical segments. Omit <code>cap</code> for plain ends.</li>
+<li><code>plot.add(ff.rule(color="#64748b", dash=(4, 2)), y=ff.val(3.5))</code> draws a horizontal line at a constant. Use <code>x</code> instead for a vertical line.</li>
+<li><code>ff.band(levels)</code> sets category order, top to bottom on the y axis. Include every category once, as a string. Use this for codes like <code>"01"</code> and <code>"1"</code> that would otherwise be read as the same number.</li>
+</ul>
+<p>By default the numeric axis covers all layers, including both ends of a segment and any reference line. For a fixed range, use a scale such as <code>.scale(x=ff.linear(domain=[0, 5], ticks=[0, 1, 2, 3, 4, 5]))</code>. Include every value you want to show. Setting the x scale preserves any existing y scale. See <a href="#charts">Charts</a> for more on automatic scales and ordering.</p>
+<p>If you need a new calculation, prepare the columns before constructing the figure or use a built-in transform. Saved figures contain the results of your Python calculations. Opening one never runs your extension. Keep custom classes, callbacks and private finalfigure imports out of the recipe.</p>
+<p>For movable labels, give each annotation a stable ID and each point a stable key. A layer index can select the current target but makes a poor ID because it changes when layers move. Version 0.1.0 permits one directly labeled layer per figure. See <a href="#annotations">Moving labels by hand</a>.</p>
+</section>
+<section id="extensions-compatibility" class="level3">
+<h3>Compatibility</h3>
+<p>These examples target finalfigure 0.1.0. The supported approach uses the documented Python functions to build a standard figure. Custom renderers, new mark classes and code that runs when a figure opens are outside this interface. Keep the exact version pin until you test another version.</p>
+<p>Before widening the pin, try the same handoff with each version you plan to support. Open a previously saved figure and a freshly built one without your package. Check the resized plots against the input values. On the same system with matching dependencies, <code>copy.svg</code> and <code>scores.svg</code> should match byte for byte. Different font library versions can change the embedded fonts.</p>
+<p>For movable labels, rebuild with reordered rows and verify that a saved adjustment follows the same item. If you rename the target, check <strong>Saved adjustments</strong> in the editor. Exports skip stale adjustments without warning.</p>
 </section>
 </section>
 

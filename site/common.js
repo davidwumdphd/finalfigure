@@ -45,7 +45,7 @@ async function copyCode(pre, setup) {
 }
 
 const exampleSetup = document.querySelector("#setup pre");
-const languages = { python: "Python", console: "Terminal", markdown: "Markdown", json: "JSON" };
+const languages = { python: "Python", console: "Terminal", markdown: "Markdown", json: "JSON", toml: "TOML" };
 for (const pre of document.querySelectorAll(".start pre, .manual pre:not(.signature)")) {
   const setup = pre.dataset.language === "Python" && pre !== exampleSetup ? exampleSetup : null;
   const caption = setup ? "Copy with setup" : "Copy";
